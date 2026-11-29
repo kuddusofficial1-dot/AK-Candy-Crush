@@ -522,6 +522,7 @@
     const ROWS = 8;
     const COLS = 8;
     const CANDY_TYPES = 6;
+    const SWIPE_THRESHOLD = 22;
 
     // ছবির ৬টি ক্যান্ডি আইকন (Red Heart, Yellow Star, Green Jelly Bean, Orange Striped Candy, Blue Circle Candy, Purple Flower Candy)
     const CANDY_SVGS = [
@@ -638,6 +639,7 @@
       levelCompletedPending: false
     };
 
+    let swipeTracker = null;
     let audioCtx = null;
 
     function playTone(freq = 520, duration = 0.11, type = "sine") {
@@ -738,7 +740,13 @@
             cellEl.appendChild(candyEl);
           }
 
-          cellEl.addEventListener("click", () => handleCellClick(r, c));
+          cellEl.addEventListener("pointerdown", (e) => handleCellPointerDown(e, r, c));
+          cellEl.addEventListener("pointermove", (e) => handleCellPointerMove(e));
+          cellEl.addEventListener("pointerup", (e) => handleCellPointerUp(e, r, c));
+          cellEl.addEventListener("pointercancel", () => {
+            swipeTracker = null;
+          });
+
           boardEl.appendChild(cellEl);
         }
       }
@@ -1002,6 +1010,79 @@
       state.busy = false;
     }
 
+    async function attemptSwap(a, b) {
+      if (state.busy || state.levelCompletedPending) return;
+      if (state.moves <= 0) {
+        setToast("চাল বাকি নেই!", "#dc2626");
+        return;
+      }
+      if (!isAdjacent(a, b)) return;
+
+      swapCells(a, b);
+      const matches = findMatches(state.grid);
+      if (matches.length === 0) {
+        swapCells(a, b);
+        playTone(220, 0.1, "sine");
+        renderBoard();
+        return;
+      }
+
+      state.selected = null;
+      await resolveMatches(null, true);
+    }
+
+    function handleCellPointerDown(e, r, c) {
+      if (state.busy || state.levelCompletedPending) return;
+
+      if (state.activeBooster) {
+        useTargetedBooster(r, c);
+        return;
+      }
+
+      swipeTracker = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        r,
+        c,
+        swiped: false
+      };
+    }
+
+    async function handleCellPointerMove(e) {
+      if (!swipeTracker || swipeTracker.swiped || e.pointerId !== swipeTracker.pointerId) return;
+      if (state.busy || state.levelCompletedPending) return;
+
+      const dx = e.clientX - swipeTracker.startX;
+      const dy = e.clientY - swipeTracker.startY;
+
+      if (Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return;
+
+      swipeTracker.swiped = true;
+      let targetR = swipeTracker.r;
+      let targetC = swipeTracker.c;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        targetC += dx > 0 ? 1 : -1;
+      } else {
+        targetR += dy > 0 ? 1 : -1;
+      }
+
+      if (targetR >= 0 && targetR < ROWS && targetC >= 0 && targetC < COLS) {
+        await attemptSwap({ r: swipeTracker.r, c: swipeTracker.c }, { r: targetR, c: targetC });
+      }
+      swipeTracker = null;
+    }
+
+    async function handleCellPointerUp(e, r, c) {
+      if (!swipeTracker || e.pointerId !== swipeTracker.pointerId) return;
+      const wasSwiped = swipeTracker.swiped;
+      swipeTracker = null;
+
+      if (wasSwiped || state.busy || state.levelCompletedPending) return;
+      await handleCellClick(r, c);
+    }
+
     async function handleCellClick(r, c) {
       if (state.busy || state.levelCompletedPending) return;
 
@@ -1022,9 +1103,8 @@
       }
 
       const prev = state.selected;
-      state.selected = null;
-
       if (prev.r === r && prev.c === c) {
+        state.selected = null;
         renderBoard();
         return;
       }
@@ -1035,22 +1115,14 @@
         return;
       }
 
-      swapCells(prev, { r, c });
-      const matches = findMatches(state.grid);
-      if (matches.length === 0) {
-        swapCells(prev, { r, c });
-        playTone(220, 0.1, "sine");
-        renderBoard();
-        return;
-      }
-
-      await resolveMatches(null, true);
+      await attemptSwap(prev, { r, c });
     }
 
     function startNewGame(resetLevel = true) {
       document.getElementById("nextLevelModal").classList.remove("open");
       document.getElementById("nextLevelAdContainer").innerHTML = "";
       state.levelCompletedPending = false;
+      swipeTracker = null;
 
       if (resetLevel) {
         state.level = 1;
