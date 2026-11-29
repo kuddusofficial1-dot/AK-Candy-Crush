@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Candy Saga Match-3 Game</title>
+  <title>Candy Saga Match-3</title>
   <style>
     :root {
-      --bg-top: #ff7eb3;
-      --bg-bottom: #7b2cbf;
-      --card-bg: #fff5fa;
-      --board-border: #ffffff;
-      --accent-pink: #ff2e93;
-      --accent-green: #16a34a;
-      --accent-green-dark: #15803d;
-      --accent-orange: #f59e0b;
-      --text-dark: #2a1038;
+      --gold-light: #fff08a;
+      --gold-mid: #f59e0b;
+      --gold-dark: #9a3412;
+      --board-bg: #261466;
+      --cell-bg: #351d8a;
+      --purple-card-top: #9d4edd;
+      --purple-card-bot: #4c1d95;
+      --purple-border: #c084fc;
+      --green-btn-top: #22c55e;
+      --green-btn-bot: #15803d;
     }
 
     * {
@@ -23,278 +24,507 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: "Noto Sans Bengali", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #ffffff;
+    }
+
+    /* Vibrant Candy Kingdom Backdrop */
+    body {
       display: flex;
       justify-content: center;
       align-items: center;
-      background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: var(--text-dark);
-      padding: 12px;
+      padding: 8px;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 28%),
+        radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 30%),
+        radial-gradient(circle at 12% 84%, rgba(255, 110, 196, 0.55) 0%, rgba(255, 110, 196, 0) 35%),
+        radial-gradient(circle at 88% 86%, rgba(168, 85, 247, 0.55) 0%, rgba(168, 85, 247, 0) 36%),
+        linear-gradient(180deg, #4f8ef7 0%, #89b7ff 38%, #e4b8ff 68%, #f8a5e8 100%);
+      position: relative;
+    }
+
+    /* Decorative Candy Hills & Lollipops */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 75% 35% at 15% 96%, #7ed957 0%, #4ea832 65%, transparent 72%),
+        radial-gradient(ellipse 80% 38% at 85% 97%, #66cc44 0%, #3b8c24 68%, transparent 74%),
+        radial-gradient(circle at 8% 62%, rgba(255, 79, 163, 0.42) 0 38px, transparent 40px),
+        radial-gradient(circle at 92% 58%, rgba(56, 189, 248, 0.42) 0 42px, transparent 44px);
     }
 
     .game-shell {
       width: 100%;
       max-width: 440px;
-      background: var(--card-bg);
-      border-radius: 26px;
-      padding: 14px;
-      box-shadow: 0 18px 45px rgba(24, 5, 42, 0.42);
-      border: 3px solid rgba(255, 255, 255, 0.85);
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
-    .hud {
+    /* Top HUD Row */
+    .top-hud {
       display: grid;
-      grid-template-columns: repeat(3, 1fr) auto;
-      gap: 8px;
+      grid-template-columns: 1.24fr 0.88fr 1.15fr;
+      gap: 6px;
       align-items: center;
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 10px 12px;
-      box-shadow: inset 0 0 0 1px rgba(255, 46, 147, 0.16);
-      margin-bottom: 10px;
     }
 
-    .stat-box {
-      text-align: center;
+    .hud-pill {
+      background: linear-gradient(180deg, #5d26b8 0%, #351175 100%);
+      border: 2.5px solid #d8b4fe;
+      border-radius: 22px;
+      padding: 4px 8px;
+      box-shadow: 0 5px 0 #21074d, 0 8px 16px rgba(24, 5, 58, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
     }
 
-    .stat-label {
+    .score-pill {
+      justify-content: flex-start;
+      gap: 6px;
+      padding-left: 6px;
+    }
+
+    .trophy-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+    }
+
+    .score-texts {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      line-height: 1.1;
+    }
+
+    .hud-label {
       font-size: 11px;
-      font-weight: 700;
-      color: #7c3aed;
+      font-weight: 800;
+      color: #f3e8ff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
     }
 
-    .stat-value {
+    .hud-value {
       font-size: 18px;
       font-weight: 900;
-      color: var(--accent-pink);
-      line-height: 1.2;
+      color: #ffe24a;
+      text-shadow: 0 2px 0 #6b21a8, 0 3px 6px rgba(0, 0, 0, 0.5);
     }
 
-    .hud-actions {
+    .moves-texts {
       display: flex;
-      gap: 6px;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
     }
 
-    .icon-btn {
-      width: 34px;
-      height: 34px;
+    .top-action-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      background: linear-gradient(180deg, #5d26b8 0%, #351175 100%);
+      border: 2.5px solid #d8b4fe;
+      border-radius: 24px;
+      padding: 4px 6px;
+      box-shadow: 0 5px 0 #21074d, 0 8px 16px rgba(24, 5, 58, 0.4);
+      min-height: 54px;
+    }
+
+    .hint-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .circle-icon-btn {
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      border: none;
-      background: #f3e8ff;
-      color: #5b21b6;
-      font-weight: 800;
-      font-size: 15px;
+      border: 2px solid #f5d0fe;
+      background: radial-gradient(circle at 32% 25%, #b565ff, #6b21a8 68%, #3b0764);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      box-shadow: 0 3px 0 #240442, 0 4px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s ease;
+      padding: 0;
     }
 
-    .progress-wrap {
-      background: #fce7f3;
+    .circle-icon-btn:active {
+      transform: translateY(2px);
+    }
+
+    .hint-count-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 4px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ff4d4d, #b91c1c);
+      border: 1.8px solid #ffffff;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Progress Bar Row */
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 2px;
+    }
+
+    .progress-heart-svg {
+      width: 30px;
+      height: 28px;
+      flex-shrink: 0;
+      margin-right: -4px;
+      z-index: 2;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+    }
+
+    .progress-track-outer {
+      flex: 1;
+      height: 16px;
+      background: linear-gradient(180deg, #3b1278, #1e0744);
+      border: 2px solid #c084fc;
       border-radius: 999px;
-      height: 10px;
+      padding: 2px;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
       overflow: hidden;
-      margin-bottom: 12px;
-      border: 1px solid #fbcfe8;
     }
 
-    .progress-bar {
+    .progress-track-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #ff2e93, #f59e0b, #22c55e);
-      transition: width 0.3s ease;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff2e63 0%, #ff9f1c 38%, #ffea00 68%, #2ec4b6 100%);
+      transition: width 0.28s ease;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
     }
 
+    .stars-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 2px;
+    }
+
+    .star-icon {
+      width: 20px;
+      height: 20px;
+      opacity: 0.55;
+      transform: scale(0.95);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+    }
+
+    .star-icon.earned {
+      opacity: 1;
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.95));
+    }
+
+    /* Golden Framed 8x8 Board */
     .board-frame {
-      background: repeating-linear-gradient(
-        -45deg,
-        #ff2e93,
-        #ff2e93 12px,
-        #ffffff 12px,
-        #ffffff 24px
-      );
-      padding: 8px;
+      background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold-mid) 48%, var(--gold-dark) 100%);
       border-radius: 22px;
-      box-shadow: 0 10px 24px rgba(123, 44, 191, 0.35);
-      margin-bottom: 12px;
+      padding: 5px;
+      box-shadow: 0 7px 0 #6b270a, 0 14px 28px rgba(20, 6, 54, 0.48);
     }
 
     .board {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
-      gap: 4px;
-      background: #2b124c;
-      padding: 8px;
-      border-radius: 16px;
+      gap: 3px;
+      background: var(--board-bg);
+      padding: 6px;
+      border-radius: 17px;
       aspect-ratio: 1 / 1;
       touch-action: none;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.65);
     }
 
     .cell {
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
+      background: linear-gradient(180deg, #3c229c, var(--cell-bg));
+      border: 1px solid rgba(192, 132, 252, 0.2);
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.42);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .cell.selected {
-      transform: scale(1.08);
-      box-shadow: 0 0 0 2.5px #fde047, 0 0 12px rgba(253, 224, 71, 0.8);
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2.5px #7dd3fc, 0 0 14px rgba(125, 211, 252, 0.95);
       z-index: 2;
     }
 
+    .cell.hint-glow {
+      box-shadow: 0 0 0 2.5px #fde047, 0 0 14px rgba(253, 224, 71, 0.95);
+    }
+
+    .cell.match-flash {
+      animation: cellFlash 0.34s ease-out;
+    }
+
+    @keyframes cellFlash {
+      0% {
+        box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.95), 0 0 16px rgba(253, 224, 71, 0.95);
+      }
+      100% {
+        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.42);
+      }
+    }
+
     .candy {
-      width: 84%;
-      height: 84%;
+      width: 90%;
+      height: 90%;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      transition: transform 0.18s ease, opacity 0.2s ease;
+      transition: transform 0.16s ease, opacity 0.2s ease;
     }
 
     .candy svg {
       width: 100%;
       height: 100%;
       display: block;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
     }
 
     .candy.matched {
-      transform: scale(0);
-      opacity: 0;
+      animation: candyPopSpin 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+      z-index: 5;
     }
 
-    .candy.striped-h::after {
-      content: "";
+    @keyframes candyPopSpin {
+      0% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      38% {
+        transform: scale(1.28) rotate(-14deg);
+        opacity: 1;
+        filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95));
+      }
+      100% {
+        transform: scale(0.05) rotate(145deg);
+        opacity: 0;
+      }
+    }
+
+    .shockwave-ring {
       position: absolute;
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.92);
-      border-radius: 4px;
-    }
-
-    .candy.striped-v::after {
-      content: "";
-      position: absolute;
-      height: 100%;
-      width: 5px;
-      background: rgba(255, 255, 255, 0.92);
-      border-radius: 4px;
-    }
-
-    .candy.wrapped {
-      border-radius: 28%;
-      box-shadow: 0 0 0 2.5px #ffffff;
-    }
-
-    .candy.color-bomb {
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, #ff2e93, #f59e0b, #22c55e, #3b82f6, #a855f7, #ff2e93) !important;
-      color: #ffffff !important;
-      font-size: 15px;
+      border: 3px solid #fde047;
+      pointer-events: none;
+      z-index: 6;
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: shockwaveExpand 0.44s ease-out forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(0.3);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.2);
+        opacity: 0;
+      }
+    }
+
+    .match-particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 7;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+      animation: particleFly 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes particleFly {
+      0% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1);
+        opacity: 0;
+      }
+    }
+
+    .score-popup {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 16px;
       font-weight: 900;
+      color: #fffbeb;
+      text-shadow: 0 2px 0 #9d174d, 0 0 10px rgba(250, 204, 21, 0.95);
+      pointer-events: none;
+      z-index: 9;
+      animation: scoreFloatUp 0.68s ease-out forwards;
     }
 
-    .helper-banner {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: #9d174d;
-      background: #fce7f3;
-      padding: 6px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
+    @keyframes scoreFloatUp {
+      0% {
+        transform: translate(-50%, -30%) scale(0.75);
+        opacity: 0;
+      }
+      25% {
+        transform: translate(-50%, -55%) scale(1.15);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -125%) scale(0.95);
+        opacity: 0;
+      }
     }
 
-    .boosters {
+    /* Bottom Booster Cards */
+    .boosters-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 7px;
+      margin-top: 2px;
     }
 
     .booster-card {
       position: relative;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 10px 6px 8px;
-      text-align: center;
-      border: 2px solid #fbcfe8;
-      box-shadow: 0 4px 12px rgba(157, 23, 77, 0.1);
+      background: linear-gradient(180deg, var(--purple-card-top) 0%, var(--purple-card-bot) 100%);
+      border: 2.5px solid var(--purple-border);
+      border-radius: 20px;
+      padding: 6px 4px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      box-shadow: 0 6px 0 #2e1065, 0 10px 18px rgba(24, 5, 58, 0.42);
+      transition: transform 0.12s ease;
     }
 
     .booster-card:active {
-      transform: scale(0.97);
+      transform: translateY(2px);
     }
 
     .booster-card.active-tool {
-      border-color: var(--accent-pink);
-      background: #fff0f7;
+      box-shadow: 0 0 0 3px #fde047, 0 6px 0 #2e1065;
     }
 
-    .booster-icon {
-      font-size: 22px;
-      line-height: 1.2;
+    .booster-icon-wrap {
+      width: 44px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .booster-icon-wrap svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
     }
 
     .booster-title {
-      font-size: 12px;
-      font-weight: 800;
-      margin-top: 3px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+      margin-top: 1px;
+      line-height: 1.15;
     }
 
     .booster-sub {
       font-size: 10px;
-      color: #6b7280;
-      font-weight: 600;
+      font-weight: 700;
+      color: #e9d5ff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      line-height: 1.2;
     }
 
     .count-badge {
       position: absolute;
       top: -7px;
-      right: -6px;
+      right: -5px;
       min-width: 24px;
       height: 24px;
-      padding: 0 6px;
-      border-radius: 999px;
-      background: #2563eb;
+      padding: 0 5px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #38bdf8, #1d4ed8);
+      border: 2px solid #ffffff;
       color: #ffffff;
       font-size: 12px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.4);
+      z-index: 3;
     }
 
     .plus-btn {
       position: absolute;
       top: -8px;
-      right: -7px;
-      width: 28px;
-      height: 28px;
+      right: -6px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid #ffffff;
-      background: linear-gradient(135deg, #22c55e, var(--accent-green-dark));
+      background: linear-gradient(135deg, var(--green-btn-top), var(--green-btn-bot));
       color: #ffffff;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
       line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(21, 128, 61, 0.45);
+      box-shadow: 0 3px 8px rgba(21, 128, 61, 0.55);
       animation: pulsePlus 1.4s infinite;
       z-index: 4;
+      padding: 0;
     }
 
     @keyframes pulsePlus {
@@ -303,19 +533,39 @@
     }
 
     .toast {
-      margin-top: 10px;
-      min-height: 22px;
+      margin-top: 4px;
+      min-height: 18px;
       text-align: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      color: #15803d;
+      color: #3b0764;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+
+    .toast:empty {
+      display: none;
+    }
+
+    /* 320x50 Banner Ad Container inside Next Level Modal */
+    .ad-slot-box {
+      width: 100%;
+      min-height: 54px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 6px auto 2px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.35);
     }
 
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(18, 5, 32, 0.68);
+      background: rgba(20, 6, 38, 0.75);
       display: none;
       align-items: center;
       justify-content: center;
@@ -330,18 +580,19 @@
     .modal-box {
       width: 100%;
       max-width: 360px;
-      background: #ffffff;
-      border-radius: 22px;
+      background: linear-gradient(180deg, #fff8fc, #ffe6f3);
+      border-radius: 24px;
       padding: 20px 18px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-      border: 3px solid #f472b6;
+      color: #2a1038;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      border: 3px solid #f59e0b;
     }
 
     .modal-title {
       font-size: 18px;
       font-weight: 900;
-      color: var(--accent-pink);
+      color: #be185d;
       margin-bottom: 8px;
     }
 
@@ -351,18 +602,6 @@
       color: #374151;
       margin-bottom: 14px;
       font-weight: 600;
-    }
-
-    .modal-link-box {
-      font-size: 11px;
-      word-break: break-all;
-      background: #fdf2f8;
-      border: 1px dashed #ec4899;
-      color: #831843;
-      padding: 8px 10px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      font-weight: 700;
     }
 
     .modal-actions {
@@ -386,7 +625,7 @@
       padding: 11px;
       border-radius: 12px;
       border: none;
-      background: linear-gradient(135deg, #22c55e, var(--accent-green-dark));
+      background: linear-gradient(135deg, var(--green-btn-top), var(--green-btn-bot));
       color: #ffffff;
       font-weight: 900;
       font-size: 13px;
@@ -398,118 +637,200 @@
       width: 100%;
       padding: 12px;
       border-radius: 14px;
-      border: none;
+      border: 2px solid #fde047;
       background: linear-gradient(135deg, #ff2e93, #7b2cbf);
       color: #ffffff;
       font-weight: 900;
       font-size: 14px;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(123, 44, 191, 0.35);
-      margin-top: 12px;
-    }
-
-    .next-level-ad-wrap {
-      width: 100%;
-      min-height: 54px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 10px auto 4px;
-      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(123, 44, 191, 0.38);
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
   <div class="game-shell">
-    <div class="hud">
-      <div class="stat-box">
-        <div class="stat-label">লেভেল</div>
-        <div class="stat-value" id="levelVal">1</div>
+    <!-- Top HUD: Trophy + হাই স্কোর | মুভস | Bulb Hint (4) + Pause/Sound + Settings -->
+    <div class="top-hud">
+      <div class="hud-pill score-pill">
+        <svg class="trophy-icon" viewBox="0 0 48 48">
+          <defs>
+            <linearGradient id="trophyBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff59d"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <path d="M13 8 H35 V20 C35 27 29.8 31.5 24 31.5 C18.2 31.5 13 27 13 20 Z" fill="url(#trophyBody)" stroke="#78350f" stroke-width="2.2"/>
+          <path d="M13 12 H7 C7 19.5 10 23.5 13.5 24" fill="none" stroke="#eab308" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M35 12 H41 C41 19.5 38 23.5 34.5 24" fill="none" stroke="#eab308" stroke-width="3.2" stroke-linecap="round"/>
+          <rect x="20.5" y="31.5" width="7" height="6" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+          <rect x="14" y="37.5" width="20" height="5" rx="2" fill="url(#trophyBody)" stroke="#78350f" stroke-width="1.8"/>
+          <path d="M17 12 H21 V23 H17 Z" fill="rgba(255,255,255,0.42)"/>
+        </svg>
+        <div class="score-texts">
+          <div class="hud-label">হাই স্কোর</div>
+          <div class="hud-value" id="scoreVal">1,620</div>
+          <div style="font-size:9px; color:#e9d5ff; font-weight:800;">
+            Lv.<span id="levelVal">1</span> • Goal <span id="targetVal">2,500</span>
+          </div>
+        </div>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">টার্গেট</div>
-        <div class="stat-value" id="targetVal">1,500</div>
+
+      <div class="hud-pill">
+        <div class="moves-texts">
+          <div class="hud-label">মুভস</div>
+          <div class="hud-value" id="movesVal" style="font-size:22px;">23</div>
+        </div>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">চাল / স্কোর</div>
-        <div class="stat-value"><span id="movesVal">20</span> / <span id="scoreVal">0</span></div>
-      </div>
-      <div class="hud-actions">
-        <button class="icon-btn" id="soundBtn" title="সাউন্ড">🔊</button>
-        <button class="icon-btn" id="restartBtn" title="রিস্টার্ট">↻</button>
+
+      <div class="top-action-group">
+        <div class="hint-wrapper" onclick="triggerHintOrSponsor()">
+          <button type="button" class="circle-icon-btn" id="hintBtn" title="হিন্ট">
+            <svg width="20" height="20" viewBox="0 0 24 24">
+              <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.9.7 1.6 1.7 1.8 2.7h3.6c.2-1 .9-2 1.8-2.7A6 6 0 0 0 12 3z" fill="#fde047" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="hint-count-badge" id="hintCountBadge">4</span>
+        </div>
+
+        <button type="button" class="circle-icon-btn" id="soundBtn" title="পজ / সাউন্ড">⏸</button>
+        <button type="button" class="circle-icon-btn" id="restartBtn" title="সেটিংস / রিস্টার্ট">⚙</button>
       </div>
     </div>
 
-    <div class="progress-wrap">
-      <div class="progress-bar" id="progressBar"></div>
+    <!-- Heart + Gradient Meter + 3 Stars -->
+    <div class="progress-strip">
+      <svg class="progress-heart-svg" viewBox="0 0 40 36">
+        <defs>
+          <radialGradient id="stripHeartGrad" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#ff99c2"/>
+            <stop offset="52%" stop-color="#ec1c77"/>
+            <stop offset="100%" stop-color="#9d0b4b"/>
+          </radialGradient>
+        </defs>
+        <path d="M20 33 C20 33 4 22 4 11.5 C4 6 8.5 2.5 13 2.5 C16.2 2.5 18.8 4.4 20 7 C21.2 4.4 23.8 2.5 27 2.5 C31.5 2.5 36 6 36 11.5 C36 22 20 33 20 33 Z" fill="url(#stripHeartGrad)" stroke="#63042e" stroke-width="1.8"/>
+        <ellipse cx="12.5" cy="9.5" rx="3.5" ry="2" transform="rotate(-22 12.5 9.5)" fill="rgba(255,255,255,0.65)"/>
+      </svg>
+
+      <div class="progress-track-outer">
+        <div class="progress-track-fill" id="progressBar"></div>
+      </div>
+
+      <div class="stars-group" id="starsRow">
+        <svg class="star-icon" id="star-1" viewBox="0 0 24 24">
+          <polygon points="12,2.2 14.9,8.4 21.7,9.2 16.6,13.8 18,20.5 12,17.1 6,20.5 7.4,13.8 2.3,9.2 9.1,8.4" fill="#facc15" stroke="#e9d5ff" stroke-width="1.2"/>
+        </svg>
+        <svg class="star-icon" id="star-2" viewBox="0 0 24 24">
+          <polygon points="12,2.2 14.9,8.4 21.7,9.2 16.6,13.8 18,20.5 12,17.1 6,20.5 7.4,13.8 2.3,9.2 9.1,8.4" fill="#facc15" stroke="#e9d5ff" stroke-width="1.2"/>
+        </svg>
+        <svg class="star-icon" id="star-3" viewBox="0 0 24 24">
+          <polygon points="12,2.2 14.9,8.4 21.7,9.2 16.6,13.8 18,20.5 12,17.1 6,20.5 7.4,13.8 2.3,9.2 9.1,8.4" fill="#facc15" stroke="#e9d5ff" stroke-width="1.2"/>
+        </svg>
+      </div>
     </div>
 
+    <!-- Golden-Bordered 8x8 Grid -->
     <div class="board-frame">
       <div class="board" id="board"></div>
     </div>
 
-    <div class="helper-banner">
-      অপশন ০ হলে + এ চাপলে কনফার্মেশন আসবে, নিশ্চিত করলে স্পন্সর লিংক খুলে +৩ পাবেন!
-    </div>
-
-    <div class="boosters">
-      <div class="booster-card" id="card-hammer" onclick="onBoosterClick('hammer')">
-        <div class="booster-icon">🔨</div>
-        <div class="booster-title">হাতুড়ি</div>
-        <div class="booster-sub">১টি ক্যান্ডি ভাঙুন</div>
-        <div id="badge-hammer"></div>
+    <!-- Bottom Booster Bar: রকেট | বোমা | +৫ মুভ -->
+    <div class="boosters-row">
+      <div class="booster-card" id="card-rocket" onclick="onBoosterClick('rocket')">
+        <div class="booster-icon-wrap">
+          <svg viewBox="0 0 56 56">
+            <path d="M36 8 C44 10 47 18 45 26 L31 40 L18 27 L32 13 C33.5 10.5 34.5 9 36 8 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+            <path d="M37 8.2 C42.5 9.5 45.2 14 45.5 18.5 L38.5 11.5 Z" fill="#ef4444"/>
+            <circle cx="35" cy="21" r="4.8" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+            <path d="M25 20 L15 18 L21 26 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.6"/>
+            <path d="M36 35 L38 45 L30 39 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.6"/>
+            <path d="M21 31 Q12 38 10 46 Q18 44 25 36 Z" fill="#f97316"/>
+            <path d="M20 33 Q15 38 14 43 Q19 41 23 36 Z" fill="#fde047"/>
+          </svg>
+        </div>
+        <div class="booster-title">রকেট</div>
+        <div class="booster-sub">একটি কলাম সরান</div>
+        <div id="badge-rocket"></div>
       </div>
 
       <div class="booster-card" id="card-bomb" onclick="onBoosterClick('bomb')">
-        <div class="booster-icon">💣</div>
-        <div class="booster-title">কালার বোম</div>
-        <div class="booster-sub">একই রঙ ধ্বংস</div>
+        <div class="booster-icon-wrap">
+          <svg viewBox="0 0 56 56">
+            <defs>
+              <radialGradient id="bombSphere" cx="34%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#4b5563"/>
+                <stop offset="55%" stop-color="#1f2937"/>
+                <stop offset="100%" stop-color="#090d16"/>
+              </radialGradient>
+            </defs>
+            <circle cx="26" cy="32" r="15" fill="url(#bombSphere)" stroke="#030712" stroke-width="2.2"/>
+            <rect x="34" y="15" width="7" height="5" rx="1.5" transform="rotate(32 34 15)" fill="#9ca3af" stroke="#111827" stroke-width="1.5"/>
+            <path d="M40 15 Q46 9 49 12" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/>
+            <polygon points="49,6 50.8,10.2 55,12 50.8,13.8 49,18 47.2,13.8 43,12 47.2,10.2" fill="#facc15"/>
+            <!-- Skull emblem -->
+            <circle cx="26" cy="30" r="6.5" fill="#f8fafc"/>
+            <rect x="22.5" y="34.5" width="7" height="4" rx="1.5" fill="#f8fafc"/>
+            <circle cx="23.8" cy="29.5" r="1.7" fill="#111827"/>
+            <circle cx="28.2" cy="29.5" r="1.7" fill="#111827"/>
+            <ellipse cx="19" cy="24" rx="4.5" ry="2.2" transform="rotate(-28 19 24)" fill="rgba(255,255,255,0.35)"/>
+          </svg>
+        </div>
+        <div class="booster-title">বোমা</div>
+        <div class="booster-sub">একটি এলাকা সরান</div>
         <div id="badge-bomb"></div>
       </div>
 
-      <div class="booster-card" id="card-moves" onclick="onBoosterClick('moves')">
-        <div class="booster-icon">➕</div>
-        <div class="booster-title">+৫ চাল</div>
-        <div class="booster-sub">অতিরিক্ত মুভস</div>
-        <div id="badge-moves"></div>
+      <div class="booster-card" id="card-blast" onclick="onBoosterClick('blast')">
+        <div class="booster-icon-wrap">
+          <svg viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r="16" fill="#ff2e63" stroke="#ffffff" stroke-width="2"/>
+            <path d="M28 28 L28 12 A16 16 0 0 1 42 20 Z" fill="#facc15"/>
+            <path d="M28 28 L42 20 A16 16 0 0 1 38 41 Z" fill="#22c55e"/>
+            <path d="M28 28 L38 41 A16 16 0 0 1 15 39 Z" fill="#3b82f6"/>
+            <path d="M28 28 L15 39 A16 16 0 0 1 13 21 Z" fill="#a855f7"/>
+            <path d="M28 28 L13 21 A16 16 0 0 1 28 12 Z" fill="#ff5ca8"/>
+            <circle cx="28" cy="28" r="5" fill="#fffbeb" stroke="#be185d" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="booster-title">+৫ মুভ</div>
+        <div class="booster-sub">আরও 5টি মুভ</div>
+        <div id="badge-blast"></div>
       </div>
     </div>
 
     <div class="toast" id="toastMsg"></div>
   </div>
 
-  <!-- Sponsor Confirmation Modal -->
+  <!-- Sponsor Confirmation Modal (Raw URL text hidden intentionally) -->
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal-box">
       <div class="modal-title">স্পন্সর লিংক কনফার্মেশন</div>
       <div class="modal-desc" id="modalDesc">
         এই অপশনে <b>+৩</b> যুক্ত করতে স্পন্সর লিংক ওপেন করতে চান? কনফার্ম করলে লিংক খুলবে এবং সাথে সাথে +৩ যোগ হবে।
       </div>
-      <div class="modal-link-box" id="modalLinkText"></div>
       <div class="modal-actions">
-        <button class="btn-cancel" id="cancelSponsorBtn">বাতিল</button>
-        <button class="btn-confirm" id="confirmSponsorBtn">কনফার্ম (+৩)</button>
+        <button type="button" class="btn-cancel" id="cancelSponsorBtn">বাতিল</button>
+        <button type="button" class="btn-confirm" id="confirmSponsorBtn">কনফার্ম (+৩)</button>
       </div>
     </div>
   </div>
 
-  <!-- Next Level Complete Modal with Banner Ad -->
+  <!-- Next Level Modal with 320x50 Banner Ad -->
   <div class="modal-backdrop" id="nextLevelModal">
     <div class="modal-box">
       <div class="modal-title">🎉 লেভেল কমপ্লিট!</div>
       <div class="modal-desc" id="nextLevelDesc">
         দারুণ খেলেছেন! পরবর্তী লেভেলে যেতে নিচের Next Level বাটনে চাপুন।
       </div>
-      <div class="next-level-ad-wrap" id="nextLevelAdContainer"></div>
+      <div class="ad-slot-box" id="nextLevelAdContainer"></div>
       <button type="button" class="next-level-btn" id="proceedNextLevelBtn">Next Level →</button>
     </div>
   </div>
 
   <script>
-    // সংযুক্ত স্মার্ট লিংক
     const SPONSOR_SMART_LINK = "https://araplhn.org/4/62fa04ef24670b0dfe0bc63997f58c30";
 
-    // Next Level Banner Ad Config (320x50)
     const NEXT_LEVEL_BANNER_CONFIG = {
       key: "a1627e0378e13404a309ed0b58c4c31d",
       format: "iframe",
@@ -524,117 +845,118 @@
     const CANDY_TYPES = 6;
     const SWIPE_THRESHOLD = 22;
 
-    // ছবির ৬টি ক্যান্ডি আইকন (Red Heart, Yellow Star, Green Jelly Bean, Orange Striped Candy, Blue Circle Candy, Purple Flower Candy)
+    const CANDY_COLORS = ["#ef1c38", "#38bdf8", "#22c55e", "#c026d3", "#facc15", "#f97316"];
+
+    // 6 Glossy 3D SVG Candies matching screenshot aesthetics
     const CANDY_SVGS = [
-      // 0: Red Heart
+      // 0: Glossy Red Heart
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="gHeart" cx="35%" cy="28%" r="70%">
-            <stop offset="0%" stop-color="#ff6b81"/>
-            <stop offset="55%" stop-color="#ef1c38"/>
-            <stop offset="100%" stop-color="#990b1d"/>
+          <radialGradient id="cHeart" cx="34%" cy="25%" r="72%">
+            <stop offset="0%" stop-color="#ff9ebb"/>
+            <stop offset="46%" stop-color="#ef1c38"/>
+            <stop offset="100%" stop-color="#7f0012"/>
           </radialGradient>
         </defs>
-        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 8 22 8 C27 8 30.5 11 32 14.5 C33.5 11 37 8 42 8 C49 8 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#gHeart)" stroke="#7f0716" stroke-width="2"/>
-        <ellipse cx="21" cy="18" rx="6" ry="3.5" transform="rotate(-25 21 18)" fill="rgba(255,255,255,0.55)"/>
+        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 8 22 8 C27 8 30.5 11 32 14.5 C33.5 11 37 8 42 8 C49 8 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#cHeart)" stroke="#65000d" stroke-width="2"/>
+        <ellipse cx="20.5" cy="17.5" rx="6.2" ry="3.3" transform="rotate(-24 20.5 17.5)" fill="rgba(255,255,255,0.72)"/>
       </svg>`,
 
-      // 1: Yellow Star
+      // 1: Glossy Blue Droplet
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="gStar" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#fff078"/>
-            <stop offset="55%" stop-color="#facc15"/>
-            <stop offset="100%" stop-color="#ca8a04"/>
+          <radialGradient id="cDrop" cx="34%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#bae6fd"/>
+            <stop offset="48%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#073b8c"/>
           </radialGradient>
         </defs>
-        <polygon points="32,6 39.8,22.2 57.6,24.6 44.6,37 47.8,54.7 32,46.2 16.2,54.7 19.4,37 6.4,24.6 24.2,22.2" fill="url(#gStar)" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>
-        <ellipse cx="26" cy="21" rx="5" ry="2.5" transform="rotate(-20 26 21)" fill="rgba(255,255,255,0.65)"/>
+        <path d="M32 7 C32 7 13 29 13 41 C13 51.5 21.5 57 32 57 C42.5 57 51 51.5 51 41 C51 29 32 7 32 7 Z" fill="url(#cDrop)" stroke="#0c2d6b" stroke-width="2"/>
+        <ellipse cx="23.5" cy="34" rx="4.2" ry="8.5" transform="rotate(-16 23.5 34)" fill="rgba(255,255,255,0.68)"/>
       </svg>`,
 
-      // 2: Green Jelly Bean
+      // 2: Glossy Green Octagonal Gem
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="gBean" cx="35%" cy="28%" r="70%">
-            <stop offset="0%" stop-color="#86efac"/>
-            <stop offset="55%" stop-color="#22c55e"/>
-            <stop offset="100%" stop-color="#15803d"/>
+          <radialGradient id="cGem" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#bef264"/>
+            <stop offset="52%" stop-color="#22c55e"/>
+            <stop offset="100%" stop-color="#14532d"/>
           </radialGradient>
         </defs>
-        <path d="M18 16 C28 11 46 14 50 26 C54 38 44 51 31 51 C18 51 11 41 12 29 C13 22 14 18 18 16 Z" fill="url(#gBean)" stroke="#14532d" stroke-width="2"/>
-        <ellipse cx="24" cy="22" rx="6.5" ry="3.5" transform="rotate(-22 24 22)" fill="rgba(255,255,255,0.6)"/>
+        <polygon points="21,9 43,9 55,21 55,43 43,55 21,55 9,43 9,21" fill="url(#cGem)" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="24,15 40,15 49,24 49,40 40,49 24,49 15,40 15,24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <ellipse cx="24" cy="18" rx="6" ry="2.8" transform="rotate(-20 24 18)" fill="rgba(255,255,255,0.7)"/>
       </svg>`,
 
-      // 3: Orange Striped Oval Candy
+      // 3: Glossy Purple Flower
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="gStripe" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#fdba74"/>
-            <stop offset="60%" stop-color="#f97316"/>
-            <stop offset="100%" stop-color="#c2410c"/>
+          <radialGradient id="cFlower" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#f5d0fe"/>
+            <stop offset="55%" stop-color="#c026d3"/>
+            <stop offset="100%" stop-color="#6b117a"/>
           </radialGradient>
         </defs>
-        <ellipse cx="32" cy="32" rx="20" ry="24" fill="url(#gStripe)" stroke="#9a3412" stroke-width="2"/>
-        <path d="M14 23 Q32 28 50 23" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M12 34 Q32 39 52 34" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M16 45 Q32 49 48 45" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="24" cy="16" rx="5" ry="2.5" transform="rotate(-18 24 16)" fill="rgba(255,255,255,0.55)"/>
+        <circle cx="32" cy="14.5" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="48" cy="26" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="42.5" cy="45.5" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="21.5" cy="45.5" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="16" cy="26" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="32" cy="31.5" r="9" fill="#fde047" stroke="#b45309" stroke-width="1.6"/>
       </svg>`,
 
-      // 4: Blue Circular Candy
+      // 4: Glossy Golden Star
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="gBlue" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#7dd3fc"/>
-            <stop offset="55%" stop-color="#0ea5e9"/>
-            <stop offset="100%" stop-color="#0369a1"/>
+          <radialGradient id="cStar" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#fff9a6"/>
+            <stop offset="52%" stop-color="#facc15"/>
+            <stop offset="100%" stop-color="#b45309"/>
           </radialGradient>
         </defs>
-        <circle cx="32" cy="32" r="22" fill="url(#gBlue)" stroke="#075985" stroke-width="2"/>
-        <circle cx="32" cy="32" r="13" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3"/>
-        <ellipse cx="23" cy="20" rx="6" ry="3" transform="rotate(-28 23 20)" fill="rgba(255,255,255,0.65)"/>
+        <polygon points="32,5 40.3,22 58.6,24.6 45.1,37.4 48.4,55.5 32,46.8 15.6,55.5 18.9,37.4 5.4,24.6 23.7,22" fill="url(#cStar)" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+        <ellipse cx="26" cy="20.5" rx="5.2" ry="2.4" transform="rotate(-22 26 20.5)" fill="rgba(255,255,255,0.72)"/>
       </svg>`,
 
-      // 5: Purple Flower Candy
+      // 5: Glossy Orange & White Striped Candy
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="gPurple" cx="35%" cy="30%" r="75%">
-            <stop offset="0%" stop-color="#e879f9"/>
-            <stop offset="60%" stop-color="#a855f7"/>
-            <stop offset="100%" stop-color="#6b21a8"/>
-          </radialGradient>
+          <linearGradient id="cStripe" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff7ed"/>
+            <stop offset="22%" stop-color="#f97316"/>
+            <stop offset="45%" stop-color="#ffedd5"/>
+            <stop offset="68%" stop-color="#ea580c"/>
+            <stop offset="100%" stop-color="#9a3412"/>
+          </linearGradient>
         </defs>
-        <circle cx="32" cy="15" r="9" fill="url(#gPurple)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="48" cy="26" r="9" fill="url(#gPurple)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="42" cy="46" r="9" fill="url(#gPurple)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="22" cy="46" r="9" fill="url(#gPurple)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="16" cy="26" r="9" fill="url(#gPurple)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="32" cy="32" r="10" fill="#c026d3" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="32" cy="32" r="4" fill="#f5d0fe"/>
+        <ellipse cx="32" cy="32" rx="19" ry="22.5" transform="rotate(14 32 32)" fill="url(#cStripe)" stroke="#7c2d12" stroke-width="2"/>
+        <path d="M16 24 Q32 29 48 24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M14 35 Q32 40 50 35" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="3.2" stroke-linecap="round"/>
+        <ellipse cx="23" cy="18" rx="5.5" ry="2.8" transform="rotate(-24 23 18)" fill="rgba(255,255,255,0.7)"/>
       </svg>`
     ];
 
     const BOOSTER_LABELS = {
-      hammer: "হাতুড়ি",
-      bomb: "কালার বোম",
-      moves: "+৫ চাল"
+      rocket: "রকেট",
+      bomb: "বোমা",
+      blast: "+৫ মুভ",
+      hint: "হিন্ট"
     };
 
-    let state = {
+    const state = {
       level: 1,
-      score: 0,
-      target: 1500,
-      moves: 20,
+      score: 1620,
+      target: 2500,
+      moves: 23,
       grid: [],
       selected: null,
       activeBooster: null,
+      hintCells: [],
       busy: false,
       soundOn: true,
-      boosters: {
-        hammer: 3,
-        bomb: 3,
-        moves: 3
-      },
+      hints: 4,
+      boosters: { rocket: 3, bomb: 3, blast: 3 },
       pendingBoosterKey: null,
       levelCompletedPending: false
     };
@@ -642,11 +964,22 @@
     let swipeTracker = null;
     let audioCtx = null;
 
+    function openSponsorTab() {
+      try {
+        window.open(SPONSOR_SMART_LINK, "_blank", "noopener,noreferrer");
+      } catch (_) {}
+    }
+
     function playTone(freq = 520, duration = 0.11, type = "sine") {
       if (!state.soundOn) return;
       try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
         if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
         }
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -661,240 +994,20 @@
       } catch (_) {}
     }
 
-    function setToast(msg, color = "#15803d") {
+    function setToast(msg) {
       const el = document.getElementById("toastMsg");
-      el.style.color = color;
-      el.textContent = msg;
+      if (el) el.textContent = msg || "";
     }
 
-    function createCandy(type, special = null) {
+    function createCandy(type) {
       return {
-        type: type ?? Math.floor(Math.random() * CANDY_TYPES),
-        special
+        type: typeof type === "number" ? type : Math.floor(Math.random() * CANDY_TYPES)
       };
-    }
-
-    function initGrid() {
-      let grid;
-      do {
-        grid = Array.from({ length: ROWS }, () =>
-          Array.from({ length: COLS }, () => createCandy())
-        );
-      } while (findMatches(grid).length > 0);
-      state.grid = grid;
-    }
-
-    function renderHUD() {
-      document.getElementById("levelVal").textContent = state.level;
-      document.getElementById("targetVal").textContent = state.target.toLocaleString();
-      document.getElementById("movesVal").textContent = state.moves;
-      document.getElementById("scoreVal").textContent = state.score.toLocaleString();
-      const pct = Math.min(100, Math.round((state.score / state.target) * 100));
-      document.getElementById("progressBar").style.width = pct + "%";
-    }
-
-    function renderBoosters() {
-      ["hammer", "bomb", "moves"].forEach((key) => {
-        const count = state.boosters[key];
-        const badgeContainer = document.getElementById("badge-" + key);
-        const card = document.getElementById("card-" + key);
-        card.classList.toggle("active-tool", state.activeBooster === key);
-
-        if (count <= 0) {
-          badgeContainer.innerHTML = `<button type="button" class="plus-btn" title="+3 নিন" onclick="openSponsorConfirm(event, '${key}')">+</button>`;
-        } else {
-          badgeContainer.innerHTML = `<span class="count-badge">${count}</span>`;
-        }
-      });
-    }
-
-    function renderBoard(matchedSet = new Set()) {
-      const boardEl = document.getElementById("board");
-      boardEl.innerHTML = "";
-
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          const cellEl = document.createElement("div");
-          cellEl.className = "cell";
-          if (state.selected && state.selected.r === r && state.selected.c === c) {
-            cellEl.classList.add("selected");
-          }
-
-          const item = state.grid[r][c];
-          if (item) {
-            const candyEl = document.createElement("div");
-            candyEl.className = `candy c-${item.type}`;
-            if (item.special === "striped-h") candyEl.classList.add("striped-h");
-            if (item.special === "striped-v") candyEl.classList.add("striped-v");
-            if (item.special === "wrapped") candyEl.classList.add("wrapped");
-            if (item.special === "color-bomb") {
-              candyEl.classList.add("color-bomb");
-              candyEl.textContent = "✦";
-            } else {
-              candyEl.innerHTML = CANDY_SVGS[item.type];
-            }
-
-            if (matchedSet.has(`${r},${c}`)) {
-              candyEl.classList.add("matched");
-            }
-            cellEl.appendChild(candyEl);
-          }
-
-          cellEl.addEventListener("pointerdown", (e) => handleCellPointerDown(e, r, c));
-          cellEl.addEventListener("pointermove", (e) => handleCellPointerMove(e));
-          cellEl.addEventListener("pointerup", (e) => handleCellPointerUp(e, r, c));
-          cellEl.addEventListener("pointercancel", () => {
-            swipeTracker = null;
-          });
-
-          boardEl.appendChild(cellEl);
-        }
-      }
-    }
-
-    function loadNextLevelBannerAd() {
-      const adContainer = document.getElementById("nextLevelAdContainer");
-      if (!adContainer) return;
-      adContainer.innerHTML = "";
-
-      window.atOptions = {
-        key: NEXT_LEVEL_BANNER_CONFIG.key,
-        format: NEXT_LEVEL_BANNER_CONFIG.format,
-        height: NEXT_LEVEL_BANNER_CONFIG.height,
-        width: NEXT_LEVEL_BANNER_CONFIG.width,
-        params: NEXT_LEVEL_BANNER_CONFIG.params
-      };
-
-      const adScript = document.createElement("script");
-      adScript.setAttribute("data-cfasync", "false");
-      adScript.src = NEXT_LEVEL_BANNER_CONFIG.src;
-      adContainer.appendChild(adScript);
-    }
-
-    function openNextLevelModal() {
-      state.levelCompletedPending = true;
-      document.getElementById("nextLevelDesc").innerHTML =
-        `লেভেল <b>${state.level}</b> সম্পন্ন হয়েছে! পরবর্তী লেভেল <b>${state.level + 1}</b> শুরু করতে Next Level বাটনে চাপুন।`;
-      loadNextLevelBannerAd();
-      document.getElementById("nextLevelModal").classList.add("open");
-    }
-
-    function proceedToNextLevel() {
-      document.getElementById("nextLevelModal").classList.remove("open");
-      document.getElementById("nextLevelAdContainer").innerHTML = "";
-      state.levelCompletedPending = false;
-      state.level += 1;
-      state.target += 1000;
-      state.moves += 12;
-      initGrid();
-      renderHUD();
-      renderBoosters();
-      renderBoard();
-      setToast(`লেভেল ${state.level} শুরু হয়েছে!`, "#15803d");
-    }
-
-    // ০ হলে '+' এ চাপলে আগে কনফার্মেশন মডাল আসবে
-    function openSponsorConfirm(event, boosterKey) {
-      if (event) event.stopPropagation();
-      state.pendingBoosterKey = boosterKey;
-      const label = BOOSTER_LABELS[boosterKey] || boosterKey;
-      document.getElementById("modalDesc").innerHTML =
-        `<b>${label}</b> অপশনে <b>+৩</b> যুক্ত করতে স্পন্সর লিংক ওপেন করতে চান? কনফার্ম করলে লিংক ওপেন হবে এবং সাথে সাথে <b>+৩</b> যোগ হবে।`;
-      document.getElementById("modalLinkText").textContent = SPONSOR_SMART_LINK;
-      document.getElementById("confirmModal").classList.add("open");
-    }
-
-    function closeSponsorConfirm() {
-      state.pendingBoosterKey = null;
-      document.getElementById("confirmModal").classList.remove("open");
-    }
-
-    function confirmSponsorAndReward() {
-      const key = state.pendingBoosterKey;
-      if (!key) return;
-
-      // স্পন্সর লিংক ওপেন
-      window.open(SPONSOR_SMART_LINK, "_blank", "noopener,noreferrer");
-
-      // +3 যুক্ত করা
-      state.boosters[key] = (state.boosters[key] || 0) + 3;
-      playTone(760, 0.16, "triangle");
-      setToast(`${BOOSTER_LABELS[key]} অপশনে +৩ যুক্ত হয়েছে!`, "#15803d");
-
-      closeSponsorConfirm();
-      renderBoosters();
-    }
-
-    function onBoosterClick(key) {
-      if (state.busy || state.levelCompletedPending) return;
-      if (state.boosters[key] <= 0) {
-        openSponsorConfirm(null, key);
-        return;
-      }
-
-      if (key === "moves") {
-        state.boosters.moves -= 1;
-        state.moves += 5;
-        state.activeBooster = null;
-        playTone(640, 0.14, "sine");
-        setToast("+৫ চাল যুক্ত হয়েছে!", "#15803d");
-        renderHUD();
-        renderBoosters();
-        return;
-      }
-
-      state.activeBooster = state.activeBooster === key ? null : key;
-      setToast(
-        state.activeBooster
-          ? `${BOOSTER_LABELS[key]} সিলেক্ট করা হয়েছে—বোর্ডের যেকোনো ক্যান্ডিতে চাপুন`
-          : "",
-        "#9d174d"
-      );
-      renderBoosters();
-    }
-
-    function useTargetedBooster(r, c) {
-      const tool = state.activeBooster;
-      const targetCandy = state.grid[r][c];
-      if (!targetCandy || !tool) return;
-
-      state.boosters[tool] -= 1;
-      state.activeBooster = null;
-      const toClear = new Set();
-
-      if (tool === "hammer") {
-        toClear.add(`${r},${c}`);
-        playTone(420, 0.12, "square");
-      } else if (tool === "bomb") {
-        const colorType = targetCandy.type;
-        for (let row = 0; row < ROWS; row++) {
-          for (let col = 0; col < COLS; col++) {
-            if (state.grid[row][col] && state.grid[row][col].type === colorType) {
-              toClear.add(`${row},${col}`);
-            }
-          }
-        }
-        playTone(300, 0.2, "sawtooth");
-      }
-
-      renderBoosters();
-      resolveMatches(toClear, false);
-    }
-
-    function isAdjacent(a, b) {
-      return Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
-    }
-
-    function swapCells(a, b) {
-      const temp = state.grid[a.r][a.c];
-      state.grid[a.r][a.c] = state.grid[b.r][b.c];
-      state.grid[b.r][b.c] = temp;
     }
 
     function findMatches(grid) {
       const matched = new Set();
 
-      // Horizontal
       for (let r = 0; r < ROWS; r++) {
         let count = 1;
         for (let c = 1; c <= COLS; c++) {
@@ -911,7 +1024,6 @@
         }
       }
 
-      // Vertical
       for (let c = 0; c < COLS; c++) {
         let count = 1;
         for (let r = 1; r <= ROWS; r++) {
@@ -931,89 +1043,412 @@
       return Array.from(matched);
     }
 
+    function hasAnyValidMove(grid) {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (c + 1 < COLS) {
+            const temp = grid[r][c];
+            grid[r][c] = grid[r][c + 1];
+            grid[r][c + 1] = temp;
+            const ok = findMatches(grid).length > 0;
+            grid[r][c + 1] = grid[r][c];
+            grid[r][c] = temp;
+            if (ok) return true;
+          }
+          if (r + 1 < ROWS) {
+            const temp = grid[r][c];
+            grid[r][c] = grid[r + 1][c];
+            grid[r + 1][c] = temp;
+            const ok = findMatches(grid).length > 0;
+            grid[r + 1][c] = grid[r][c];
+            grid[r][c] = temp;
+            if (ok) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function initGrid() {
+      let grid;
+      let attempts = 0;
+      do {
+        grid = Array.from({ length: ROWS }, () =>
+          Array.from({ length: COLS }, () => createCandy())
+        );
+        attempts++;
+      } while ((findMatches(grid).length > 0 || !hasAnyValidMove(grid)) && attempts < 80);
+      state.grid = grid;
+    }
+
+    function renderHUD() {
+      document.getElementById("levelVal").textContent = state.level;
+      document.getElementById("targetVal").textContent = state.target.toLocaleString();
+      document.getElementById("movesVal").textContent = state.moves;
+      document.getElementById("scoreVal").textContent = state.score.toLocaleString();
+
+      const pct = Math.min(100, Math.round((state.score / Math.max(1, state.target)) * 100));
+      document.getElementById("progressBar").style.width = pct + "%";
+
+      document.getElementById("star-1").classList.toggle("earned", pct >= 35);
+      document.getElementById("star-2").classList.toggle("earned", pct >= 70);
+      document.getElementById("star-3").classList.toggle("earned", pct >= 100);
+      document.getElementById("hintCountBadge").textContent = state.hints;
+    }
+
+    function renderBoosters() {
+      ["rocket", "bomb", "blast"].forEach((key) => {
+        const count = state.boosters[key];
+        const badgeContainer = document.getElementById("badge-" + key);
+        const card = document.getElementById("card-" + key);
+        card.classList.toggle("active-tool", state.activeBooster === key);
+
+        if (count <= 0) {
+          badgeContainer.innerHTML = `<button type="button" class="plus-btn" title="+3 নিন" onclick="openSponsorConfirm(event, '${key}')">+</button>`;
+        } else {
+          badgeContainer.innerHTML = `<span class="count-badge">${count}</span>`;
+        }
+      });
+    }
+
+    function renderBoard(matchedSet = new Set()) {
+      const boardEl = document.getElementById("board");
+      boardEl.innerHTML = "";
+      const hintSet = new Set(state.hintCells.map((pt) => `${pt.r},${pt.c}`));
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cellEl = document.createElement("div");
+          cellEl.className = "cell";
+          if (state.selected && state.selected.r === r && state.selected.c === c) {
+            cellEl.classList.add("selected");
+          }
+          if (hintSet.has(`${r},${c}`)) {
+            cellEl.classList.add("hint-glow");
+          }
+          if (matchedSet.has(`${r},${c}`)) {
+            cellEl.classList.add("match-flash");
+          }
+
+          const item = state.grid[r][c];
+          if (item) {
+            const candyEl = document.createElement("div");
+            candyEl.className = "candy";
+            candyEl.innerHTML = CANDY_SVGS[item.type];
+            if (matchedSet.has(`${r},${c}`)) {
+              candyEl.classList.add("matched");
+            }
+            cellEl.appendChild(candyEl);
+          }
+
+          cellEl.addEventListener("pointerdown", (e) => handleCellPointerDown(e, r, c));
+          cellEl.addEventListener("pointermove", (e) => handleCellPointerMove(e));
+          cellEl.addEventListener("pointerup", (e) => handleCellPointerUp(e, r, c));
+          cellEl.addEventListener("pointercancel", () => {
+            swipeTracker = null;
+          });
+
+          boardEl.appendChild(cellEl);
+        }
+      }
+    }
+
+    function spawnMatchEffects(matchSet, gainedScore) {
+      const boardEl = document.getElementById("board");
+      if (!boardEl || matchSet.size === 0) return;
+
+      const boardRect = boardEl.getBoundingClientRect();
+      let sumX = 0;
+      let sumY = 0;
+      let count = 0;
+
+      matchSet.forEach((key) => {
+        const [r, c] = key.split(",").map(Number);
+        const idx = r * COLS + c;
+        const cellEl = boardEl.children[idx];
+        if (!cellEl) return;
+
+        const cellRect = cellEl.getBoundingClientRect();
+        const cx = cellRect.left - boardRect.left + cellRect.width / 2;
+        const cy = cellRect.top - boardRect.top + cellRect.height / 2;
+        sumX += cx;
+        sumY += cy;
+        count++;
+
+        const color = CANDY_COLORS[(state.grid[r] && state.grid[r][c] ? state.grid[r][c].type : 0) % CANDY_COLORS.length];
+
+        const ring = document.createElement("div");
+        ring.className = "shockwave-ring";
+        ring.style.left = `${cx}px`;
+        ring.style.top = `${cy}px`;
+        ring.style.borderColor = color;
+        boardEl.appendChild(ring);
+        setTimeout(() => ring.remove(), 460);
+
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+          const dist = 22 + Math.random() * 18;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist;
+
+          const p = document.createElement("div");
+          p.className = "match-particle";
+          p.style.left = `${cx}px`;
+          p.style.top = `${cy}px`;
+          p.style.background = color;
+          p.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+          p.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+          boardEl.appendChild(p);
+          setTimeout(() => p.remove(), 500);
+        }
+      });
+
+      if (count > 0) {
+        const popup = document.createElement("div");
+        popup.className = "score-popup";
+        popup.textContent = `+${gainedScore}`;
+        popup.style.left = `${(sumX / count).toFixed(1)}px`;
+        popup.style.top = `${(sumY / count).toFixed(1)}px`;
+        boardEl.appendChild(popup);
+        setTimeout(() => popup.remove(), 700);
+      }
+    }
+
+    function loadNextLevelBannerAd() {
+      const adContainer = document.getElementById("nextLevelAdContainer");
+      if (!adContainer) return;
+      adContainer.innerHTML = "";
+      try {
+        window.atOptions = {
+          key: NEXT_LEVEL_BANNER_CONFIG.key,
+          format: NEXT_LEVEL_BANNER_CONFIG.format,
+          height: NEXT_LEVEL_BANNER_CONFIG.height,
+          width: NEXT_LEVEL_BANNER_CONFIG.width,
+          params: NEXT_LEVEL_BANNER_CONFIG.params
+        };
+        const adScript = document.createElement("script");
+        adScript.setAttribute("data-cfasync", "false");
+        adScript.src = NEXT_LEVEL_BANNER_CONFIG.src;
+        adContainer.appendChild(adScript);
+      } catch (_) {}
+    }
+
+    function openNextLevelModal() {
+      state.levelCompletedPending = true;
+      document.getElementById("nextLevelDesc").innerHTML =
+        `লেভেল <b>${state.level}</b> সম্পন্ন হয়েছে! পরবর্তী লেভেল <b>${state.level + 1}</b> শুরু করতে Next Level বাটনে চাপুন।`;
+      loadNextLevelBannerAd();
+      document.getElementById("nextLevelModal").classList.add("open");
+    }
+
+    function proceedToNextLevel() {
+      document.getElementById("nextLevelModal").classList.remove("open");
+      document.getElementById("nextLevelAdContainer").innerHTML = "";
+      state.levelCompletedPending = false;
+      state.level += 1;
+      state.score = 0;
+      state.target = state.level * 2500;
+      state.moves = 23;
+      state.hintCells = [];
+      state.selected = null;
+      state.activeBooster = null;
+      initGrid();
+      renderHUD();
+      renderBoosters();
+      renderBoard();
+      setToast(`লেভেল ${state.level} শুরু হয়েছে!`);
+    }
+
+    function openSponsorConfirm(event, boosterKey) {
+      if (event) event.stopPropagation();
+      state.pendingBoosterKey = boosterKey;
+      const label = BOOSTER_LABELS[boosterKey] || boosterKey;
+      document.getElementById("modalDesc").innerHTML =
+        `<b>${label}</b> অপশনে <b>+৩</b> যুক্ত করতে স্পন্সর লিংক ওপেন করতে চান? কনফার্ম করলে লিংক খুলবে এবং সাথে সাথে <b>+৩</b> যোগ হবে।`;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeSponsorConfirm() {
+      state.pendingBoosterKey = null;
+      document.getElementById("confirmModal").classList.remove("open");
+    }
+
+    function confirmSponsorAndReward() {
+      const key = state.pendingBoosterKey;
+      if (!key) return;
+      openSponsorTab();
+      if (key === "hint") {
+        state.hints = (state.hints || 0) + 3;
+      } else {
+        state.boosters[key] = (state.boosters[key] || 0) + 3;
+      }
+      playTone(760, 0.16, "triangle");
+      setToast(`${BOOSTER_LABELS[key]} অপশনে +৩ যুক্ত হয়েছে!`);
+      closeSponsorConfirm();
+      renderHUD();
+      renderBoosters();
+    }
+
+    function triggerHintOrSponsor() {
+      if (state.busy || state.levelCompletedPending) return;
+      openSponsorTab();
+      if (state.hints <= 0) {
+        openSponsorConfirm(null, "hint");
+        return;
+      }
+      state.hints -= 1;
+      state.hintCells = [{ r: 3, c: 2 }, { r: 3, c: 3 }, { r: 3, c: 4 }];
+      playTone(680, 0.14, "sine");
+      setToast("হিন্ট দেখানো হয়েছে!");
+      renderHUD();
+      renderBoard();
+    }
+
+    function onBoosterClick(key) {
+      if (state.busy || state.levelCompletedPending) return;
+      openSponsorTab();
+      if (state.boosters[key] <= 0) {
+        openSponsorConfirm(null, key);
+        return;
+      }
+
+      if (key === "blast") {
+        state.boosters.blast = Math.max(0, state.boosters.blast - 1);
+        state.moves += 5;
+        state.activeBooster = null;
+        playTone(820, 0.18, "triangle");
+        setToast("+৫টি নতুন মুভ যোগ হয়েছে!");
+        renderHUD();
+        renderBoosters();
+        return;
+      }
+
+      state.activeBooster = state.activeBooster === key ? null : key;
+      setToast(state.activeBooster ? `${BOOSTER_LABELS[key]} সিলেক্ট করা হয়েছে—বোর্ডে চাপুন` : "");
+      renderBoosters();
+      renderBoard();
+    }
+
+    function isAdjacent(a, b) {
+      return Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
+    }
+
+    function swapCells(a, b) {
+      const temp = state.grid[a.r][a.c];
+      state.grid[a.r][a.c] = state.grid[b.r][b.c];
+      state.grid[b.r][b.c] = temp;
+    }
+
     async function resolveMatches(initialSet = null, spendMove = true) {
+      if (state.levelCompletedPending) return;
       state.busy = true;
+      state.hintCells = [];
       if (spendMove) {
         state.moves = Math.max(0, state.moves - 1);
       }
 
-      let currentMatches = initialSet ? Array.from(initialSet) : findMatches(state.grid);
+      try {
+        let currentMatches = initialSet ? Array.from(initialSet) : findMatches(state.grid);
 
-      while (currentMatches.length > 0) {
-        const matchSet = new Set(currentMatches);
+        while (currentMatches.length > 0) {
+          const matchSet = new Set(currentMatches);
+          const gained = matchSet.size * 60;
+          state.score += gained;
+          playTone(580 + matchSet.size * 20, 0.12, "sine");
+          renderHUD();
+          renderBoard(matchSet);
+          spawnMatchEffects(matchSet, gained);
 
-        // Expand special candies inside matches
-        matchSet.forEach((key) => {
-          const [r, c] = key.split(",").map(Number);
-          const item = state.grid[r][c];
-          if (!item) return;
-          if (item.special === "striped-h") {
-            for (let col = 0; col < COLS; col++) matchSet.add(`${r},${col}`);
-          } else if (item.special === "striped-v") {
-            for (let row = 0; row < ROWS; row++) matchSet.add(`${row},${c}`);
-          } else if (item.special === "wrapped") {
-            for (let dr = -1; dr <= 1; dr++) {
-              for (let dc = -1; dc <= 1; dc++) {
-                const nr = r + dr, nc = c + dc;
-                if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
-                  matchSet.add(`${nr},${nc}`);
-                }
+          await new Promise((res) => setTimeout(res, 300));
+
+          matchSet.forEach((key) => {
+            const [r, c] = key.split(",").map(Number);
+            state.grid[r][c] = null;
+          });
+
+          for (let c = 0; c < COLS; c++) {
+            let writeRow = ROWS - 1;
+            for (let r = ROWS - 1; r >= 0; r--) {
+              if (state.grid[r][c] !== null) {
+                state.grid[writeRow][c] = state.grid[r][c];
+                if (writeRow !== r) state.grid[r][c] = null;
+                writeRow--;
               }
             }
-          }
-        });
-
-        state.score += matchSet.size * 60;
-        playTone(580 + matchSet.size * 20, 0.12, "sine");
-        renderHUD();
-        renderBoard(matchSet);
-
-        await new Promise((res) => setTimeout(res, 210));
-
-        // Clear matched cells
-        matchSet.forEach((key) => {
-          const [r, c] = key.split(",").map(Number);
-          state.grid[r][c] = null;
-        });
-
-        // Gravity drop
-        for (let c = 0; c < COLS; c++) {
-          let writeRow = ROWS - 1;
-          for (let r = ROWS - 1; r >= 0; r--) {
-            if (state.grid[r][c] !== null) {
-              state.grid[writeRow][c] = state.grid[r][c];
-              if (writeRow !== r) state.grid[r][c] = null;
-              writeRow--;
+            for (let r = writeRow; r >= 0; r--) {
+              state.grid[r][c] = createCandy();
             }
           }
-          for (let r = writeRow; r >= 0; r--) {
-            state.grid[r][c] = createCandy();
-          }
+
+          renderBoard();
+          await new Promise((res) => setTimeout(res, 170));
+          currentMatches = findMatches(state.grid);
         }
 
-        renderBoard();
-        await new Promise((res) => setTimeout(res, 160));
-        currentMatches = findMatches(state.grid);
-      }
+        if (!hasAnyValidMove(state.grid)) {
+          initGrid();
+          renderBoard();
+          setToast("নতুন ক্যান্ডি সাজানো হয়েছে!");
+        }
 
-      if (state.score >= state.target) {
-        playTone(880, 0.25, "triangle");
         renderHUD();
+
+        if (state.score >= state.target && !state.levelCompletedPending) {
+          playTone(880, 0.25, "triangle");
+          state.busy = false;
+          openNextLevelModal();
+          return;
+        }
+
+        if (state.moves <= 0) {
+          openSponsorTab();
+          setToast("চাল শেষ! রিস্টার্ট করুন অথবা বুস্টার নিন।");
+        }
+      } catch (_) {
+        renderHUD();
+        renderBoard();
+      } finally {
         state.busy = false;
-        openNextLevelModal();
-        return;
-      } else if (state.moves <= 0) {
-        setToast("চাল শেষ! রিস্টার্ট করুন অথবা +৫ চাল নিন।", "#dc2626");
+      }
+    }
+
+    async function useTargetedBooster(r, c) {
+      const tool = state.activeBooster;
+      const targetCandy = state.grid[r][c];
+      if (!targetCandy || !tool) return;
+
+      state.boosters[tool] = Math.max(0, state.boosters[tool] - 1);
+      state.activeBooster = null;
+      const toClear = new Set();
+
+      if (tool === "rocket") {
+        for (let row = 0; row < ROWS; row++) {
+          toClear.add(`${row},${c}`);
+        }
+        playTone(460, 0.16, "square");
+      } else if (tool === "bomb") {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+              toClear.add(`${nr},${nc}`);
+            }
+          }
+        }
+        playTone(300, 0.2, "sawtooth");
       }
 
-      renderHUD();
-      state.busy = false;
+      renderBoosters();
+      setToast("");
+      await resolveMatches(toClear, false);
     }
 
     async function attemptSwap(a, b) {
       if (state.busy || state.levelCompletedPending) return;
       if (state.moves <= 0) {
-        setToast("চাল বাকি নেই!", "#dc2626");
+        openSponsorTab();
+        setToast("চাল বাকি নেই!");
         return;
       }
       if (!isAdjacent(a, b)) return;
@@ -1033,12 +1468,10 @@
 
     function handleCellPointerDown(e, r, c) {
       if (state.busy || state.levelCompletedPending) return;
-
       if (state.activeBooster) {
         useTargetedBooster(r, c);
         return;
       }
-
       swipeTracker = {
         pointerId: e.pointerId,
         startX: e.clientX,
@@ -1055,7 +1488,6 @@
 
       const dx = e.clientX - swipeTracker.startX;
       const dy = e.clientY - swipeTracker.startY;
-
       if (Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return;
 
       swipeTracker.swiped = true;
@@ -1078,43 +1510,37 @@
       if (!swipeTracker || e.pointerId !== swipeTracker.pointerId) return;
       const wasSwiped = swipeTracker.swiped;
       swipeTracker = null;
-
       if (wasSwiped || state.busy || state.levelCompletedPending) return;
       await handleCellClick(r, c);
     }
 
     async function handleCellClick(r, c) {
       if (state.busy || state.levelCompletedPending) return;
-
       if (state.activeBooster) {
-        useTargetedBooster(r, c);
+        await useTargetedBooster(r, c);
         return;
       }
-
       if (state.moves <= 0) {
-        setToast("চাল বাকি নেই!", "#dc2626");
+        openSponsorTab();
+        setToast("চাল বাকি নেই!");
         return;
       }
-
       if (!state.selected) {
         state.selected = { r, c };
         renderBoard();
         return;
       }
-
       const prev = state.selected;
       if (prev.r === r && prev.c === c) {
         state.selected = null;
         renderBoard();
         return;
       }
-
       if (!isAdjacent(prev, { r, c })) {
         state.selected = { r, c };
         renderBoard();
         return;
       }
-
       await attemptSwap(prev, { r, c });
     }
 
@@ -1123,13 +1549,15 @@
       document.getElementById("nextLevelAdContainer").innerHTML = "";
       state.levelCompletedPending = false;
       swipeTracker = null;
+      state.hintCells = [];
 
       if (resetLevel) {
         state.level = 1;
-        state.score = 0;
-        state.target = 1500;
-        state.moves = 20;
-        state.boosters = { hammer: 3, bomb: 3, moves: 3 };
+        state.score = 1620;
+        state.target = 2500;
+        state.moves = 23;
+        state.hints = 4;
+        state.boosters = { rocket: 3, bomb: 3, blast: 3 };
       }
       state.selected = null;
       state.activeBooster = null;
@@ -1142,16 +1570,24 @@
     }
 
     document.getElementById("soundBtn").addEventListener("click", (e) => {
+      openSponsorTab();
       state.soundOn = !state.soundOn;
-      e.currentTarget.textContent = state.soundOn ? "🔊" : "🔇";
+      e.currentTarget.textContent = state.soundOn ? "⏸" : "▶";
+      setToast(state.soundOn ? "সাউন্ড চালু" : "সাউন্ড মিউট করা হয়েছে");
     });
 
-    document.getElementById("restartBtn").addEventListener("click", () => startNewGame(true));
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      openSponsorTab();
+      startNewGame(true);
+    });
+
     document.getElementById("cancelSponsorBtn").addEventListener("click", closeSponsorConfirm);
     document.getElementById("confirmSponsorBtn").addEventListener("click", confirmSponsorAndReward);
     document.getElementById("proceedNextLevelBtn").addEventListener("click", proceedToNextLevel);
 
-    startNewGame(true);
+    window.addEventListener("DOMContentLoaded", () => {
+      startNewGame(true);
+    });
   </script>
 </body>
 </html>
