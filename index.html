@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Candy Saga Match-3 Game</title>
+  <style>
+    :root {
+      --bg-top: #ff7eb3;
+      --bg-bottom: #7b2cbf;
+      --card-bg: #fff5fa;
+      --board-border: #ffffff;
+      --accent-pink: #ff2e93;
+      --accent-green: #16a34a;
+      --accent-green-dark: #15803d;
+      --accent-orange: #f59e0b;
+      --text-dark: #2a1038;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-dark);
+      padding: 12px;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 14px;
+      box-shadow: 0 18px 45px rgba(24, 5, 42, 0.42);
+      border: 3px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: inset 0 0 0 1px rgba(255, 46, 147, 0.16);
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7c3aed;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent-pink);
+      line-height: 1.2;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #f3e8ff;
+      color: #5b21b6;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .progress-wrap {
+      background: #fce7f3;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid #fbcfe8;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff2e93, #f59e0b, #22c55e);
+      transition: width 0.3s ease;
+    }
+
+    .board-frame {
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff2e93,
+        #ff2e93 12px,
+        #ffffff 12px,
+        #ffffff 24px
+      );
+      padding: 8px;
+      border-radius: 22px;
+      box-shadow: 0 10px 24px rgba(123, 44, 191, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      background: #2b124c;
+      padding: 8px;
+      border-radius: 16px;
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+    }
+
+    .cell {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .cell.selected {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 2.5px #fde047, 0 0 12px rgba(253, 224, 71, 0.8);
+      z-index: 2;
+    }
+
+    .candy {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 -4px 6px rgba(0, 0, 0, 0.28), inset 0 4px 6px rgba(255, 255, 255, 0.55);
+      position: relative;
+      transition: transform 0.18s ease, opacity 0.2s ease;
+    }
+
+    .candy.matched {
+      transform: scale(0);
+      opacity: 0;
+    }
+
+    .c-0 { background: radial-gradient(circle at 30% 30%, #ff85a1, #e11d48); }
+    .c-1 { background: radial-gradient(circle at 30% 30%, #93c5fd, #2563eb); }
+    .c-2 { background: radial-gradient(circle at 30% 30%, #fde047, #eab308); color: #3b2600; text-shadow: none; }
+    .c-3 { background: radial-gradient(circle at 30% 30%, #86efac, #16a34a); }
+    .c-4 { background: radial-gradient(circle at 30% 30%, #d8b4fe, #9333ea); }
+    .c-5 { background: radial-gradient(circle at 30% 30%, #fdba74, #ea580c); }
+
+    .candy.striped-h::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 4px;
+    }
+
+    .candy.striped-v::after {
+      content: "";
+      position: absolute;
+      height: 100%;
+      width: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 4px;
+    }
+
+    .candy.wrapped {
+      border-radius: 28%;
+      box-shadow: 0 0 0 2.5px #ffffff, inset 0 -4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .candy.color-bomb {
+      background: conic-gradient(from 0deg, #ff2e93, #f59e0b, #22c55e, #3b82f6, #a855f7, #ff2e93) !important;
+      color: #ffffff !important;
+      font-size: 15px;
+    }
+
+    .helper-banner {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #9d174d;
+      background: #fce7f3;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .boosters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .booster-card {
+      position: relative;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 10px 6px 8px;
+      text-align: center;
+      border: 2px solid #fbcfe8;
+      box-shadow: 0 4px 12px rgba(157, 23, 77, 0.1);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .booster-card:active {
+      transform: scale(0.97);
+    }
+
+    .booster-card.active-tool {
+      border-color: var(--accent-pink);
+      background: #fff0f7;
+    }
+
+    .booster-icon {
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .booster-title {
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .booster-sub {
+      font-size: 10px;
+      color: #6b7280;
+      font-weight: 600;
+    }
+
+    .count-badge {
+      position: absolute;
+      top: -7px;
+      right: -6px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .plus-btn {
+      position: absolute;
+      top: -8px;
+      right: -7px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #22c55e, var(--accent-green-dark));
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(21, 128, 61, 0.45);
+      animation: pulsePlus 1.4s infinite;
+      z-index: 4;
+    }
+
+    @keyframes pulsePlus {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .toast {
+      margin-top: 10px;
+      min-height: 22px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #15803d;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 5, 32, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      border: 3px solid #f472b6;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent-pink);
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #374151;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .modal-link-box {
+      font-size: 11px;
+      word-break: break-all;
+      background: #fdf2f8;
+      border: 1px dashed #ec4899;
+      color: #831843;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: #e5e7eb;
+      color: #1f2937;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, var(--accent-green-dark));
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+
+    .next-level-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #ff2e93, #7b2cbf);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(123, 44, 191, 0.35);
+      margin-top: 12px;
+    }
+
+    .next-level-ad-wrap {
+      width: 100%;
+      min-height: 54px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 10px auto 4px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="hud">
+      <div class="stat-box">
+        <div class="stat-label">লেভেল</div>
+        <div class="stat-value" id="levelVal">1</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">টার্গেট</div>
+        <div class="stat-value" id="targetVal">1,500</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">চাল / স্কোর</div>
+        <div class="stat-value"><span id="movesVal">20</span> / <span id="scoreVal">0</span></div>
+      </div>
+      <div class="hud-actions">
+        <button class="icon-btn" id="soundBtn" title="সাউন্ড">🔊</button>
+        <button class="icon-btn" id="restartBtn" title="রিস্টার্ট">↻</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="board-frame">
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="helper-banner">
+      অপশন ০ হলে + এ চাপলে কনফার্মেশন আসবে, নিশ্চিত করলে স্পন্সর লিংক খুলে +৩ পাবেন!
+    </div>
+
+    <div class="boosters">
+      <div class="booster-card" id="card-hammer" onclick="onBoosterClick('hammer')">
+        <div class="booster-icon">🔨</div>
+        <div class="booster-title">হাতুড়ি</div>
+        <div class="booster-sub">১টি ক্যান্ডি ভাঙুন</div>
+        <div id="badge-hammer"></div>
+      </div>
+
+      <div class="booster-card" id="card-bomb" onclick="onBoosterClick('bomb')">
+        <div class="booster-icon">💣</div>
+        <div class="booster-title">কালার বোম</div>
+        <div class="booster-sub">একই রঙ ধ্বংস</div>
+        <div id="badge-bomb"></div>
+      </div>
+
+      <div class="booster-card" id="card-moves" onclick="onBoosterClick('moves')">
+        <div class="booster-icon">➕</div>
+        <div class="booster-title">+৫ চাল</div>
+        <div class="booster-sub">অতিরিক্ত মুভস</div>
+        <div id="badge-moves"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toastMsg"></div>
+  </div>
+
+  <!-- Sponsor Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-title">স্পন্সর লিংক কনফার্মেশন</div>
+      <div class="modal-desc" id="modalDesc">
+        এই অপশনে <b>+৩</b> যুক্ত করতে স্পন্সর লিংক ওপেন করতে চান? কনফার্ম করলে লিংক খুলবে এবং সাথে সাথে +৩ যোগ হবে।
+      </div>
+      <div class="modal-link-box" id="modalLinkText"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelSponsorBtn">বাতিল</button>
+        <button class="btn-confirm" id="confirmSponsorBtn">কনফার্ম (+৩)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Next Level Complete Modal with Banner Ad -->
+  <div class="modal-backdrop" id="nextLevelModal">
+    <div class="modal-box">
+      <div class="modal-title">🎉 লেভেল কমপ্লিট!</div>
+      <div class="modal-desc" id="nextLevelDesc">
+        দারুণ খেলেছেন! পরবর্তী লেভেলে যেতে নিচের Next Level বাটনে চাপুন।
+      </div>
+      <div class="next-level-ad-wrap" id="nextLevelAdContainer"></div>
+      <button type="button" class="next-level-btn" id="proceedNextLevelBtn">Next Level →</button>
+    </div>
+  </div>
+
+  <script>
+    // সংযুক্ত স্মার্ট লিংক
+    const SPONSOR_SMART_LINK = "https://araplhn.org/4/62fa04ef24670b0dfe0bc63997f58c30";
+
+    // Next Level Banner Ad Config (320x50)
+    const NEXT_LEVEL_BANNER_CONFIG = {
+      key: "a1627e0378e13404a309ed0b58c4c31d",
+      format: "iframe",
+      height: 50,
+      width: 320,
+      params: {},
+      src: "https://bauval.org/22/a1627e0378e13404a309ed0b58c4c31d"
+    };
+
+    const ROWS = 8;
+    const COLS = 8;
+    const CANDY_TYPES = 6;
+    const CANDY_GLYPHS = ["🍓", "💎", "⭐", "🍏", "🍇", "🍊"];
+
+    const BOOSTER_LABELS = {
+      hammer: "হাতুড়ি",
+      bomb: "কালার বোম",
+      moves: "+৫ চাল"
+    };
+
+    let state = {
+      level: 1,
+      score: 0,
+      target: 1500,
+      moves: 20,
+      grid: [],
+      selected: null,
+      activeBooster: null,
+      busy: false,
+      soundOn: true,
+      boosters: {
+        hammer: 3,
+        bomb: 3,
+        moves: 3
+      },
+      pendingBoosterKey: null,
+      levelCompletedPending: false
+    };
+
+    let audioCtx = null;
+
+    function playTone(freq = 520, duration = 0.11, type = "sine") {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function setToast(msg, color = "#15803d") {
+      const el = document.getElementById("toastMsg");
+      el.style.color = color;
+      el.textContent = msg;
+    }
+
+    function createCandy(type, special = null) {
+      return {
+        type: type ?? Math.floor(Math.random() * CANDY_TYPES),
+        special
+      };
+    }
+
+    function initGrid() {
+      let grid;
+      do {
+        grid = Array.from({ length: ROWS }, () =>
+          Array.from({ length: COLS }, () => createCandy())
+        );
+      } while (findMatches(grid).length > 0);
+      state.grid = grid;
+    }
+
+    function renderHUD() {
+      document.getElementById("levelVal").textContent = state.level;
+      document.getElementById("targetVal").textContent = state.target.toLocaleString();
+      document.getElementById("movesVal").textContent = state.moves;
+      document.getElementById("scoreVal").textContent = state.score.toLocaleString();
+      const pct = Math.min(100, Math.round((state.score / state.target) * 100));
+      document.getElementById("progressBar").style.width = pct + "%";
+    }
+
+    function renderBoosters() {
+      ["hammer", "bomb", "moves"].forEach((key) => {
+        const count = state.boosters[key];
+        const badgeContainer = document.getElementById("badge-" + key);
+        const card = document.getElementById("card-" + key);
+        card.classList.toggle("active-tool", state.activeBooster === key);
+
+        if (count <= 0) {
+          badgeContainer.innerHTML = `<button type="button" class="plus-btn" title="+3 নিন" onclick="openSponsorConfirm(event, '${key}')">+</button>`;
+        } else {
+          badgeContainer.innerHTML = `<span class="count-badge">${count}</span>`;
+        }
+      });
+    }
+
+    function renderBoard(matchedSet = new Set()) {
+      const boardEl = document.getElementById("board");
+      boardEl.innerHTML = "";
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cellEl = document.createElement("div");
+          cellEl.className = "cell";
+          if (state.selected && state.selected.r === r && state.selected.c === c) {
+            cellEl.classList.add("selected");
+          }
+
+          const item = state.grid[r][c];
+          if (item) {
+            const candyEl = document.createElement("div");
+            candyEl.className = `candy c-${item.type}`;
+            if (item.special === "striped-h") candyEl.classList.add("striped-h");
+            if (item.special === "striped-v") candyEl.classList.add("striped-v");
+            if (item.special === "wrapped") candyEl.classList.add("wrapped");
+            if (item.special === "color-bomb") {
+              candyEl.classList.add("color-bomb");
+              candyEl.textContent = "🌈";
+            } else {
+              candyEl.textContent = CANDY_GLYPHS[item.type];
+            }
+
+            if (matchedSet.has(`${r},${c}`)) {
+              candyEl.classList.add("matched");
+            }
+            cellEl.appendChild(candyEl);
+          }
+
+          cellEl.addEventListener("click", () => handleCellClick(r, c));
+          boardEl.appendChild(cellEl);
+        }
+      }
+    }
+
+    function loadNextLevelBannerAd() {
+      const adContainer = document.getElementById("nextLevelAdContainer");
+      if (!adContainer) return;
+      adContainer.innerHTML = "";
+
+      window.atOptions = {
+        key: NEXT_LEVEL_BANNER_CONFIG.key,
+        format: NEXT_LEVEL_BANNER_CONFIG.format,
+        height: NEXT_LEVEL_BANNER_CONFIG.height,
+        width: NEXT_LEVEL_BANNER_CONFIG.width,
+        params: NEXT_LEVEL_BANNER_CONFIG.params
+      };
+
+      const adScript = document.createElement("script");
+      adScript.setAttribute("data-cfasync", "false");
+      adScript.src = NEXT_LEVEL_BANNER_CONFIG.src;
+      adContainer.appendChild(adScript);
+    }
+
+    function openNextLevelModal() {
+      state.levelCompletedPending = true;
+      document.getElementById("nextLevelDesc").innerHTML =
+        `লেভেল <b>${state.level}</b> সম্পন্ন হয়েছে! পরবর্তী লেভেল <b>${state.level + 1}</b> শুরু করতে Next Level বাটনে চাপুন।`;
+      loadNextLevelBannerAd();
+      document.getElementById("nextLevelModal").classList.add("open");
+    }
+
+    function proceedToNextLevel() {
+      document.getElementById("nextLevelModal").classList.remove("open");
+      document.getElementById("nextLevelAdContainer").innerHTML = "";
+      state.levelCompletedPending = false;
+      state.level += 1;
+      state.target += 1000;
+      state.moves += 12;
+      initGrid();
+      renderHUD();
+      renderBoosters();
+      renderBoard();
+      setToast(`লেভেল ${state.level} শুরু হয়েছে!`, "#15803d");
+    }
+
+    // ০ হলে '+' এ চাপলে আগে কনফার্মেশন মডাল আসবে
+    function openSponsorConfirm(event, boosterKey) {
+      if (event) event.stopPropagation();
+      state.pendingBoosterKey = boosterKey;
+      const label = BOOSTER_LABELS[boosterKey] || boosterKey;
+      document.getElementById("modalDesc").innerHTML =
+        `<b>${label}</b> অপশনে <b>+৩</b> যুক্ত করতে স্পন্সর লিংক ওপেন করতে চান? কনফার্ম করলে লিংক ওপেন হবে এবং সাথে সাথে <b>+৩</b> যোগ হবে।`;
+      document.getElementById("modalLinkText").textContent = SPONSOR_SMART_LINK;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeSponsorConfirm() {
+      state.pendingBoosterKey = null;
+      document.getElementById("confirmModal").classList.remove("open");
+    }
+
+    function confirmSponsorAndReward() {
+      const key = state.pendingBoosterKey;
+      if (!key) return;
+
+      // স্পন্সর লিংক ওপেন
+      window.open(SPONSOR_SMART_LINK, "_blank", "noopener,noreferrer");
+
+      // +3 যুক্ত করা
+      state.boosters[key] = (state.boosters[key] || 0) + 3;
+      playTone(760, 0.16, "triangle");
+      setToast(`${BOOSTER_LABELS[key]} অপশনে +৩ যুক্ত হয়েছে!`, "#15803d");
+
+      closeSponsorConfirm();
+      renderBoosters();
+    }
+
+    function onBoosterClick(key) {
+      if (state.busy || state.levelCompletedPending) return;
+      if (state.boosters[key] <= 0) {
+        openSponsorConfirm(null, key);
+        return;
+      }
+
+      if (key === "moves") {
+        state.boosters.moves -= 1;
+        state.moves += 5;
+        state.activeBooster = null;
+        playTone(640, 0.14, "sine");
+        setToast("+৫ চাল যুক্ত হয়েছে!", "#15803d");
+        renderHUD();
+        renderBoosters();
+        return;
+      }
+
+      state.activeBooster = state.activeBooster === key ? null : key;
+      setToast(
+        state.activeBooster
+          ? `${BOOSTER_LABELS[key]} সিলেক্ট করা হয়েছে—বোর্ডের যেকোনো ক্যান্ডিতে চাপুন`
+          : "",
+        "#9d174d"
+      );
+      renderBoosters();
+    }
+
+    function useTargetedBooster(r, c) {
+      const tool = state.activeBooster;
+      const targetCandy = state.grid[r][c];
+      if (!targetCandy || !tool) return;
+
+      state.boosters[tool] -= 1;
+      state.activeBooster = null;
+      const toClear = new Set();
+
+      if (tool === "hammer") {
+        toClear.add(`${r},${c}`);
+        playTone(420, 0.12, "square");
+      } else if (tool === "bomb") {
+        const colorType = targetCandy.type;
+        for (let row = 0; row < ROWS; row++) {
+          for (let col = 0; col < COLS; col++) {
+            if (state.grid[row][col] && state.grid[row][col].type === colorType) {
+              toClear.add(`${row},${col}`);
+            }
+          }
+        }
+        playTone(300, 0.2, "sawtooth");
+      }
+
+      renderBoosters();
+      resolveMatches(toClear, false);
+    }
+
+    function isAdjacent(a, b) {
+      return Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
+    }
+
+    function swapCells(a, b) {
+      const temp = state.grid[a.r][a.c];
+      state.grid[a.r][a.c] = state.grid[b.r][b.c];
+      state.grid[b.r][b.c] = temp;
+    }
+
+    function findMatches(grid) {
+      const matched = new Set();
+
+      // Horizontal
+      for (let r = 0; r < ROWS; r++) {
+        let count = 1;
+        for (let c = 1; c <= COLS; c++) {
+          const prev = c > 0 ? grid[r][c - 1] : null;
+          const curr = c < COLS ? grid[r][c] : null;
+          if (prev && curr && prev.type === curr.type) {
+            count++;
+          } else {
+            if (count >= 3) {
+              for (let k = c - count; k < c; k++) matched.add(`${r},${k}`);
+            }
+            count = 1;
+          }
+        }
+      }
+
+      // Vertical
+      for (let c = 0; c < COLS; c++) {
+        let count = 1;
+        for (let r = 1; r <= ROWS; r++) {
+          const prev = r > 0 ? grid[r - 1][c] : null;
+          const curr = r < ROWS ? grid[r][c] : null;
+          if (prev && curr && prev.type === curr.type) {
+            count++;
+          } else {
+            if (count >= 3) {
+              for (let k = r - count; k < r; k++) matched.add(`${k},${c}`);
+            }
+            count = 1;
+          }
+        }
+      }
+
+      return Array.from(matched);
+    }
+
+    async function resolveMatches(initialSet = null, spendMove = true) {
+      state.busy = true;
+      if (spendMove) {
+        state.moves = Math.max(0, state.moves - 1);
+      }
+
+      let currentMatches = initialSet ? Array.from(initialSet) : findMatches(state.grid);
+
+      while (currentMatches.length > 0) {
+        const matchSet = new Set(currentMatches);
+
+        // Expand special candies inside matches
+        matchSet.forEach((key) => {
+          const [r, c] = key.split(",").map(Number);
+          const item = state.grid[r][c];
+          if (!item) return;
+          if (item.special === "striped-h") {
+            for (let col = 0; col < COLS; col++) matchSet.add(`${r},${col}`);
+          } else if (item.special === "striped-v") {
+            for (let row = 0; row < ROWS; row++) matchSet.add(`${row},${c}`);
+          } else if (item.special === "wrapped") {
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                  matchSet.add(`${nr},${nc}`);
+                }
+              }
+            }
+          }
+        });
+
+        state.score += matchSet.size * 60;
+        playTone(580 + matchSet.size * 20, 0.12, "sine");
+        renderHUD();
+        renderBoard(matchSet);
+
+        await new Promise((res) => setTimeout(res, 210));
+
+        // Clear matched cells
+        matchSet.forEach((key) => {
+          const [r, c] = key.split(",").map(Number);
+          state.grid[r][c] = null;
+        });
+
+        // Gravity drop
+        for (let c = 0; c < COLS; c++) {
+          let writeRow = ROWS - 1;
+          for (let r = ROWS - 1; r >= 0; r--) {
+            if (state.grid[r][c] !== null) {
+              state.grid[writeRow][c] = state.grid[r][c];
+              if (writeRow !== r) state.grid[r][c] = null;
+              writeRow--;
+            }
+          }
+          for (let r = writeRow; r >= 0; r--) {
+            state.grid[r][c] = createCandy();
+          }
+        }
+
+        renderBoard();
+        await new Promise((res) => setTimeout(res, 160));
+        currentMatches = findMatches(state.grid);
+      }
+
+      if (state.score >= state.target) {
+        playTone(880, 0.25, "triangle");
+        renderHUD();
+        state.busy = false;
+        openNextLevelModal();
+        return;
+      } else if (state.moves <= 0) {
+        setToast("চাল শেষ! রিস্টার্ট করুন অথবা +৫ চাল নিন।", "#dc2626");
+      }
+
+      renderHUD();
+      state.busy = false;
+    }
+
+    async function handleCellClick(r, c) {
+      if (state.busy || state.levelCompletedPending) return;
+
+      if (state.activeBooster) {
+        useTargetedBooster(r, c);
+        return;
+      }
+
+      if (state.moves <= 0) {
+        setToast("চাল বাকি নেই!", "#dc2626");
+        return;
+      }
+
+      if (!state.selected) {
+        state.selected = { r, c };
+        renderBoard();
+        return;
+      }
+
+      const prev = state.selected;
+      state.selected = null;
+
+      if (prev.r === r && prev.c === c) {
+        renderBoard();
+        return;
+      }
+
+      if (!isAdjacent(prev, { r, c })) {
+        state.selected = { r, c };
+        renderBoard();
+        return;
+      }
+
+      swapCells(prev, { r, c });
+      const matches = findMatches(state.grid);
+      if (matches.length === 0) {
+        swapCells(prev, { r, c });
+        playTone(220, 0.1, "sine");
+        renderBoard();
+        return;
+      }
+
+      await resolveMatches(null, true);
+    }
+
+    function startNewGame(resetLevel = true) {
+      document.getElementById("nextLevelModal").classList.remove("open");
+      document.getElementById("nextLevelAdContainer").innerHTML = "";
+      state.levelCompletedPending = false;
+
+      if (resetLevel) {
+        state.level = 1;
+        state.score = 0;
+        state.target = 1500;
+        state.moves = 20;
+        state.boosters = { hammer: 3, bomb: 3, moves: 3 };
+      }
+      state.selected = null;
+      state.activeBooster = null;
+      state.busy = false;
+      setToast("");
+      initGrid();
+      renderHUD();
+      renderBoosters();
+      renderBoard();
+    }
+
+    document.getElementById("soundBtn").addEventListener("click", (e) => {
+      state.soundOn = !state.soundOn;
+      e.currentTarget.textContent = state.soundOn ? "🔊" : "🔇";
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => startNewGame(true));
+    document.getElementById("cancelSponsorBtn").addEventListener("click", closeSponsorConfirm);
+    document.getElementById("confirmSponsorBtn").addEventListener("click", confirmSponsorAndReward);
+    document.getElementById("proceedNextLevelBtn").addEventListener("click", proceedToNextLevel);
+
+    startNewGame(true);
+  </script>
+</body>
+</html>
