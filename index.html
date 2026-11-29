@@ -153,6 +153,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
     }
 
     .circle-icon-btn {
@@ -192,6 +193,26 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    .hint-plus-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-btn-top), var(--green-btn-bot));
+      border: 1.8px solid #ffffff;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.55);
+      animation: pulsePlus 1.4s infinite;
     }
 
     /* Progress Bar Row */
@@ -296,6 +317,12 @@
 
     .cell.hint-glow {
       box-shadow: 0 0 0 2.5px #fde047, 0 0 14px rgba(253, 224, 71, 0.95);
+      animation: hintPulse 0.8s infinite alternate;
+    }
+
+    @keyframes hintPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
     }
 
     .cell.match-flash {
@@ -650,7 +677,7 @@
 </head>
 <body>
   <div class="game-shell">
-    <!-- Top HUD: Trophy + হাই স্কোর | মুভস | Bulb Hint (4) + Pause/Sound + Settings -->
+    <!-- Top HUD -->
     <div class="top-hud">
       <div class="hud-pill score-pill">
         <svg class="trophy-icon" viewBox="0 0 48 48">
@@ -685,7 +712,7 @@
       </div>
 
       <div class="top-action-group">
-        <div class="hint-wrapper" onclick="triggerHintOrSponsor()">
+        <div class="hint-wrapper" id="hintWrapper">
           <button type="button" class="circle-icon-btn" id="hintBtn" title="হিন্ট">
             <svg width="20" height="20" viewBox="0 0 24 24">
               <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.9.7 1.6 1.7 1.8 2.7h3.6c.2-1 .9-2 1.8-2.7A6 6 0 0 0 12 3z" fill="#fde047" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -737,7 +764,7 @@
 
     <!-- Bottom Booster Bar: রকেট | বোমা | +৫ মুভ -->
     <div class="boosters-row">
-      <div class="booster-card" id="card-rocket" onclick="onBoosterClick('rocket')">
+      <div class="booster-card" id="card-rocket">
         <div class="booster-icon-wrap">
           <svg viewBox="0 0 56 56">
             <path d="M36 8 C44 10 47 18 45 26 L31 40 L18 27 L32 13 C33.5 10.5 34.5 9 36 8 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
@@ -754,7 +781,7 @@
         <div id="badge-rocket"></div>
       </div>
 
-      <div class="booster-card" id="card-bomb" onclick="onBoosterClick('bomb')">
+      <div class="booster-card" id="card-bomb">
         <div class="booster-icon-wrap">
           <svg viewBox="0 0 56 56">
             <defs>
@@ -768,7 +795,6 @@
             <rect x="34" y="15" width="7" height="5" rx="1.5" transform="rotate(32 34 15)" fill="#9ca3af" stroke="#111827" stroke-width="1.5"/>
             <path d="M40 15 Q46 9 49 12" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/>
             <polygon points="49,6 50.8,10.2 55,12 50.8,13.8 49,18 47.2,13.8 43,12 47.2,10.2" fill="#facc15"/>
-            <!-- Skull emblem -->
             <circle cx="26" cy="30" r="6.5" fill="#f8fafc"/>
             <rect x="22.5" y="34.5" width="7" height="4" rx="1.5" fill="#f8fafc"/>
             <circle cx="23.8" cy="29.5" r="1.7" fill="#111827"/>
@@ -781,7 +807,7 @@
         <div id="badge-bomb"></div>
       </div>
 
-      <div class="booster-card" id="card-blast" onclick="onBoosterClick('blast')">
+      <div class="booster-card" id="card-blast">
         <div class="booster-icon-wrap">
           <svg viewBox="0 0 56 56">
             <circle cx="28" cy="28" r="16" fill="#ff2e63" stroke="#ffffff" stroke-width="2"/>
@@ -802,7 +828,7 @@
     <div class="toast" id="toastMsg"></div>
   </div>
 
-  <!-- Sponsor Confirmation Modal (Raw URL text hidden intentionally) -->
+  <!-- Sponsor Confirmation Modal -->
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal-box">
       <div class="modal-title">স্পন্সর লিংক কনফার্মেশন</div>
@@ -847,7 +873,7 @@
 
     const CANDY_COLORS = ["#ef1c38", "#38bdf8", "#22c55e", "#c026d3", "#facc15", "#f97316"];
 
-    // 6 Glossy 3D SVG Candies matching screenshot aesthetics
+    // 6 Glossy 3D SVG Candies
     const CANDY_SVGS = [
       // 0: Glossy Red Heart
       `<svg viewBox="0 0 64 64">
@@ -1043,7 +1069,7 @@
       return Array.from(matched);
     }
 
-    function hasAnyValidMove(grid) {
+    function findValidMovePair(grid) {
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           if (c + 1 < COLS) {
@@ -1053,7 +1079,7 @@
             const ok = findMatches(grid).length > 0;
             grid[r][c + 1] = grid[r][c];
             grid[r][c] = temp;
-            if (ok) return true;
+            if (ok) return [{ r, c }, { r, c: c + 1 }];
           }
           if (r + 1 < ROWS) {
             const temp = grid[r][c];
@@ -1062,11 +1088,15 @@
             const ok = findMatches(grid).length > 0;
             grid[r + 1][c] = grid[r][c];
             grid[r][c] = temp;
-            if (ok) return true;
+            if (ok) return [{ r, c }, { r: r + 1, c }];
           }
         }
       }
-      return false;
+      return null;
+    }
+
+    function hasAnyValidMove(grid) {
+      return findValidMovePair(grid) !== null;
     }
 
     function initGrid() {
@@ -1093,7 +1123,15 @@
       document.getElementById("star-1").classList.toggle("earned", pct >= 35);
       document.getElementById("star-2").classList.toggle("earned", pct >= 70);
       document.getElementById("star-3").classList.toggle("earned", pct >= 100);
-      document.getElementById("hintCountBadge").textContent = state.hints;
+
+      const hintBadge = document.getElementById("hintCountBadge");
+      if (state.hints <= 0) {
+        hintBadge.className = "hint-plus-badge";
+        hintBadge.textContent = "+";
+      } else {
+        hintBadge.className = "hint-count-badge";
+        hintBadge.textContent = state.hints;
+      }
     }
 
     function renderBoosters() {
@@ -1104,7 +1142,14 @@
         card.classList.toggle("active-tool", state.activeBooster === key);
 
         if (count <= 0) {
-          badgeContainer.innerHTML = `<button type="button" class="plus-btn" title="+3 নিন" onclick="openSponsorConfirm(event, '${key}')">+</button>`;
+          badgeContainer.innerHTML = `<button type="button" class="plus-btn" title="+3 নিন">+</button>`;
+          const plusBtn = badgeContainer.querySelector(".plus-btn");
+          if (plusBtn) {
+            plusBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              openSponsorConfirm(key);
+            });
+          }
         } else {
           badgeContainer.innerHTML = `<span class="count-badge">${count}</span>`;
         }
@@ -1259,8 +1304,7 @@
       setToast(`লেভেল ${state.level} শুরু হয়েছে!`);
     }
 
-    function openSponsorConfirm(event, boosterKey) {
-      if (event) event.stopPropagation();
+    function openSponsorConfirm(boosterKey) {
       state.pendingBoosterKey = boosterKey;
       const label = BOOSTER_LABELS[boosterKey] || boosterKey;
       document.getElementById("modalDesc").innerHTML =
@@ -1291,13 +1335,13 @@
 
     function triggerHintOrSponsor() {
       if (state.busy || state.levelCompletedPending) return;
-      openSponsorTab();
       if (state.hints <= 0) {
-        openSponsorConfirm(null, "hint");
+        openSponsorConfirm("hint");
         return;
       }
+      const pair = findValidMovePair(state.grid);
       state.hints -= 1;
-      state.hintCells = [{ r: 3, c: 2 }, { r: 3, c: 3 }, { r: 3, c: 4 }];
+      state.hintCells = pair || [];
       playTone(680, 0.14, "sine");
       setToast("হিন্ট দেখানো হয়েছে!");
       renderHUD();
@@ -1306,9 +1350,8 @@
 
     function onBoosterClick(key) {
       if (state.busy || state.levelCompletedPending) return;
-      openSponsorTab();
       if (state.boosters[key] <= 0) {
-        openSponsorConfirm(null, key);
+        openSponsorConfirm(key);
         return;
       }
 
@@ -1401,7 +1444,6 @@
         }
 
         if (state.moves <= 0) {
-          openSponsorTab();
           setToast("চাল শেষ! রিস্টার্ট করুন অথবা বুস্টার নিন।");
         }
       } catch (_) {
@@ -1447,7 +1489,6 @@
     async function attemptSwap(a, b) {
       if (state.busy || state.levelCompletedPending) return;
       if (state.moves <= 0) {
-        openSponsorTab();
         setToast("চাল বাকি নেই!");
         return;
       }
@@ -1521,7 +1562,6 @@
         return;
       }
       if (state.moves <= 0) {
-        openSponsorTab();
         setToast("চাল বাকি নেই!");
         return;
       }
@@ -1569,15 +1609,18 @@
       renderBoard();
     }
 
+    document.getElementById("hintWrapper").addEventListener("click", triggerHintOrSponsor);
+    document.getElementById("card-rocket").addEventListener("click", () => onBoosterClick("rocket"));
+    document.getElementById("card-bomb").addEventListener("click", () => onBoosterClick("bomb"));
+    document.getElementById("card-blast").addEventListener("click", () => onBoosterClick("blast"));
+
     document.getElementById("soundBtn").addEventListener("click", (e) => {
-      openSponsorTab();
       state.soundOn = !state.soundOn;
       e.currentTarget.textContent = state.soundOn ? "⏸" : "▶";
       setToast(state.soundOn ? "সাউন্ড চালু" : "সাউন্ড মিউট করা হয়েছে");
     });
 
     document.getElementById("restartBtn").addEventListener("click", () => {
-      openSponsorTab();
       startNewGame(true);
     });
 
