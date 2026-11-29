@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -34,6 +35,7 @@
       color: #ffffff;
     }
 
+    /* Vibrant Candy Kingdom Backdrop */
     body {
       display: flex;
       justify-content: center;
@@ -48,6 +50,7 @@
       position: relative;
     }
 
+    /* Decorative Candy Hills & Lollipops */
     body::before {
       content: "";
       position: fixed;
@@ -71,6 +74,7 @@
       gap: 7px;
     }
 
+    /* Top HUD Row */
     .top-hud {
       display: grid;
       grid-template-columns: 1.24fr 0.88fr 1.15fr;
@@ -191,6 +195,7 @@
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
+    /* Progress Bar Row */
     .progress-strip {
       display: flex;
       align-items: center;
@@ -249,6 +254,7 @@
       filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.95));
     }
 
+    /* Golden Framed 8x8 Board */
     .board-frame {
       background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold-mid) 48%, var(--gold-dark) 100%);
       border-radius: 22px;
@@ -417,6 +423,7 @@
       }
     }
 
+    /* Bottom Booster Cards */
     .boosters-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -542,6 +549,7 @@
       display: none;
     }
 
+    /* 320x50 Banner Ad Container inside Next Level Modal */
     .ad-slot-box {
       width: 100%;
       min-height: 54px;
@@ -554,6 +562,7 @@
       background: rgba(255, 255, 255, 0.35);
     }
 
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -642,6 +651,7 @@
 </head>
 <body>
   <div class="game-shell">
+    <!-- Top HUD: Trophy + হাই স্কোর | মুভস | Bulb Hint (4) + Pause/Sound + Settings -->
     <div class="top-hud">
       <div class="hud-pill score-pill">
         <svg class="trophy-icon" viewBox="0 0 48 48">
@@ -690,6 +700,7 @@
       </div>
     </div>
 
+    <!-- Heart + Gradient Meter + 3 Stars -->
     <div class="progress-strip">
       <svg class="progress-heart-svg" viewBox="0 0 40 36">
         <defs>
@@ -720,21 +731,23 @@
       </div>
     </div>
 
+    <!-- Golden-Bordered 8x8 Grid -->
     <div class="board-frame">
       <div class="board" id="board"></div>
     </div>
 
+    <!-- Bottom Booster Bar: রকেট | বোমা | +৫ মুভ -->
     <div class="boosters-row">
       <div class="booster-card" id="card-rocket" onclick="onBoosterClick('rocket')">
         <div class="booster-icon-wrap">
           <svg viewBox="0 0 56 56">
-            <path d="M36 8 C46 10 48 20 46 30 L28 38 L18 28 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
-            <path d="M36 8 C42 9.5 45 13 46.5 17.5 L38.5 25.5 L30.5 17.5 Z" fill="#ef4444"/>
-            <circle cx="34" cy="22" r="5" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
-            <path d="M24 23 L13 24 L20 31 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.6"/>
-            <path d="M33 32 L32 43 L25 36 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.6"/>
-            <path d="M22 34 Q11 45 8 48 Q16 47 26 38 Z" fill="#f97316"/>
-            <path d="M21 35 Q14 42 12 45 Q17 44 24 38 Z" fill="#fde047"/>
+            <path d="M36 8 C44 10 47 18 45 26 L31 40 L18 27 L32 13 C33.5 10.5 34.5 9 36 8 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+            <path d="M37 8.2 C42.5 9.5 45.2 14 45.5 18.5 L38.5 11.5 Z" fill="#ef4444"/>
+            <circle cx="35" cy="21" r="4.8" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+            <path d="M25 20 L15 18 L21 26 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.6"/>
+            <path d="M36 35 L38 45 L30 39 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.6"/>
+            <path d="M21 31 Q12 38 10 46 Q18 44 25 36 Z" fill="#f97316"/>
+            <path d="M20 33 Q15 38 14 43 Q19 41 23 36 Z" fill="#fde047"/>
           </svg>
         </div>
         <div class="booster-title">রকেট</div>
@@ -746,20 +759,22 @@
         <div class="booster-icon-wrap">
           <svg viewBox="0 0 56 56">
             <defs>
-              <radialGradient id="skullBombGrad" cx="35%" cy="30%" r="70%">
+              <radialGradient id="bombSphere" cx="34%" cy="28%" r="72%">
                 <stop offset="0%" stop-color="#4b5563"/>
                 <stop offset="55%" stop-color="#1f2937"/>
                 <stop offset="100%" stop-color="#090d16"/>
               </radialGradient>
             </defs>
-            <path d="M36 16 Q41 8 47 11" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/>
-            <polygon points="47,6 48.8,9.5 52.5,11 48.8,12.5 47,16 45.2,12.5 41.5,11 45.2,9.5" fill="#fde047"/>
-            <circle cx="26" cy="31" r="15" fill="url(#skullBombGrad)" stroke="#111827" stroke-width="2.2"/>
-            <circle cx="21.5" cy="29" r="3.6" fill="#f8fafc"/>
-            <circle cx="30.5" cy="29" r="3.6" fill="#f8fafc"/>
-            <circle cx="21.5" cy="29" r="1.4" fill="#111827"/>
-            <circle cx="30.5" cy="29" r="1.4" fill="#111827"/>
-            <path d="M22 36 H30 M23.5 36 V39 M26 36 V39 M28.5 36 V39" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="26" cy="32" r="15" fill="url(#bombSphere)" stroke="#030712" stroke-width="2.2"/>
+            <rect x="34" y="15" width="7" height="5" rx="1.5" transform="rotate(32 34 15)" fill="#9ca3af" stroke="#111827" stroke-width="1.5"/>
+            <path d="M40 15 Q46 9 49 12" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/>
+            <polygon points="49,6 50.8,10.2 55,12 50.8,13.8 49,18 47.2,13.8 43,12 47.2,10.2" fill="#facc15"/>
+            <!-- Skull emblem -->
+            <circle cx="26" cy="30" r="6.5" fill="#f8fafc"/>
+            <rect x="22.5" y="34.5" width="7" height="4" rx="1.5" fill="#f8fafc"/>
+            <circle cx="23.8" cy="29.5" r="1.7" fill="#111827"/>
+            <circle cx="28.2" cy="29.5" r="1.7" fill="#111827"/>
+            <ellipse cx="19" cy="24" rx="4.5" ry="2.2" transform="rotate(-28 19 24)" fill="rgba(255,255,255,0.35)"/>
           </svg>
         </div>
         <div class="booster-title">বোমা</div>
@@ -770,13 +785,16 @@
       <div class="booster-card" id="card-blast" onclick="onBoosterClick('blast')">
         <div class="booster-icon-wrap">
           <svg viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="17" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
-            <path d="M28 11 C38 11 45 18 45 28 C45 33 41 37 36 37 C31 37 29 33 29 29 C29 25 32 23 35 23" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round"/>
-            <path d="M28 11 C18 11 11 18 11 28 C11 36 17 45 28 45" fill="none" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
-            <path d="M16 20 C22 14 34 14 40 22" fill="none" stroke="#3b82f6" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="28" cy="28" r="16" fill="#ff2e63" stroke="#ffffff" stroke-width="2"/>
+            <path d="M28 28 L28 12 A16 16 0 0 1 42 20 Z" fill="#facc15"/>
+            <path d="M28 28 L42 20 A16 16 0 0 1 38 41 Z" fill="#22c55e"/>
+            <path d="M28 28 L38 41 A16 16 0 0 1 15 39 Z" fill="#3b82f6"/>
+            <path d="M28 28 L15 39 A16 16 0 0 1 13 21 Z" fill="#a855f7"/>
+            <path d="M28 28 L13 21 A16 16 0 0 1 28 12 Z" fill="#ff5ca8"/>
+            <circle cx="28" cy="28" r="5" fill="#fffbeb" stroke="#be185d" stroke-width="1.5"/>
           </svg>
         </div>
-        <div class="booster-title">+5 মুভ</div>
+        <div class="booster-title">+৫ মুভ</div>
         <div class="booster-sub">আরও 5টি মুভ</div>
         <div id="badge-blast"></div>
       </div>
@@ -785,6 +803,7 @@
     <div class="toast" id="toastMsg"></div>
   </div>
 
+  <!-- Sponsor Confirmation Modal (Raw URL text hidden intentionally) -->
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal-box">
       <div class="modal-title">স্পন্সর লিংক কনফার্মেশন</div>
@@ -798,6 +817,7 @@
     </div>
   </div>
 
+  <!-- Next Level Modal with 320x50 Banner Ad -->
   <div class="modal-backdrop" id="nextLevelModal">
     <div class="modal-box">
       <div class="modal-title">🎉 লেভেল কমপ্লিট!</div>
@@ -826,91 +846,106 @@
     const CANDY_TYPES = 6;
     const SWIPE_THRESHOLD = 22;
 
-    const CANDY_COLORS = ["#ef1c38", "#38bdf8", "#22c55e", "#d946ef", "#facc15", "#f97316"];
+    const CANDY_COLORS = ["#ef1c38", "#38bdf8", "#22c55e", "#c026d3", "#facc15", "#f97316"];
 
+    // 6 Glossy 3D SVG Candies matching screenshot aesthetics
     const CANDY_SVGS = [
+      // 0: Glossy Red Heart
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="cHeart" cx="35%" cy="26%" r="72%">
-            <stop offset="0%" stop-color="#ff8fa3"/>
-            <stop offset="45%" stop-color="#ef1c38"/>
-            <stop offset="100%" stop-color="#8b0014"/>
+          <radialGradient id="cHeart" cx="34%" cy="25%" r="72%">
+            <stop offset="0%" stop-color="#ff9ebb"/>
+            <stop offset="46%" stop-color="#ef1c38"/>
+            <stop offset="100%" stop-color="#7f0012"/>
           </radialGradient>
         </defs>
-        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 8 22 8 C27 8 30.5 11 32 14.5 C33.5 11 37 8 42 8 C49 8 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#cHeart)" stroke="#68000e" stroke-width="2.2"/>
-        <ellipse cx="20.5" cy="17.5" rx="6.2" ry="3.4" transform="rotate(-24 20.5 17.5)" fill="rgba(255,255,255,0.7)"/>
+        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 8 22 8 C27 8 30.5 11 32 14.5 C33.5 11 37 8 42 8 C49 8 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#cHeart)" stroke="#65000d" stroke-width="2"/>
+        <ellipse cx="20.5" cy="17.5" rx="6.2" ry="3.3" transform="rotate(-24 20.5 17.5)" fill="rgba(255,255,255,0.72)"/>
       </svg>`,
+
+      // 1: Glossy Blue Droplet
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="cDrop" cx="35%" cy="25%" r="72%">
+          <radialGradient id="cDrop" cx="34%" cy="28%" r="72%">
             <stop offset="0%" stop-color="#bae6fd"/>
-            <stop offset="50%" stop-color="#0ea5e9"/>
-            <stop offset="100%" stop-color="#0369a1"/>
+            <stop offset="48%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#073b8c"/>
           </radialGradient>
         </defs>
-        <path d="M32 6 C32 6 14 29 14 41 C14 51 22 57 32 57 C42 57 50 51 50 41 C50 29 32 6 32 6 Z" fill="url(#cDrop)" stroke="#0c4a6e" stroke-width="2.2"/>
-        <ellipse cx="24" cy="36" rx="4.2" ry="8" transform="rotate(-16 24 36)" fill="rgba(255,255,255,0.68)"/>
+        <path d="M32 7 C32 7 13 29 13 41 C13 51.5 21.5 57 32 57 C42.5 57 51 51.5 51 41 C51 29 32 7 32 7 Z" fill="url(#cDrop)" stroke="#0c2d6b" stroke-width="2"/>
+        <ellipse cx="23.5" cy="34" rx="4.2" ry="8.5" transform="rotate(-16 23.5 34)" fill="rgba(255,255,255,0.68)"/>
       </svg>`,
+
+      // 2: Glossy Green Octagonal Gem
       `<svg viewBox="0 0 64 64">
         <defs>
           <radialGradient id="cGem" cx="35%" cy="28%" r="72%">
-            <stop offset="0%" stop-color="#a3ff57"/>
+            <stop offset="0%" stop-color="#bef264"/>
             <stop offset="52%" stop-color="#22c55e"/>
             <stop offset="100%" stop-color="#14532d"/>
           </radialGradient>
         </defs>
-        <polygon points="18,12 46,12 56,28 46,52 18,52 8,28" fill="url(#cGem)" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round"/>
-        <polygon points="22,17 42,17 49,28 22,28" fill="rgba(255,255,255,0.42)"/>
+        <polygon points="21,9 43,9 55,21 55,43 43,55 21,55 9,43 9,21" fill="url(#cGem)" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="24,15 40,15 49,24 49,40 40,49 24,49 15,40 15,24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <ellipse cx="24" cy="18" rx="6" ry="2.8" transform="rotate(-20 24 18)" fill="rgba(255,255,255,0.7)"/>
       </svg>`,
+
+      // 3: Glossy Purple Flower
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="cFlower" cx="35%" cy="30%" r="70%">
+          <radialGradient id="cFlower" cx="35%" cy="28%" r="72%">
             <stop offset="0%" stop-color="#f5d0fe"/>
             <stop offset="55%" stop-color="#c026d3"/>
-            <stop offset="100%" stop-color="#701a75"/>
+            <stop offset="100%" stop-color="#6b117a"/>
           </radialGradient>
         </defs>
-        <circle cx="32" cy="15" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="47" cy="26" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="42" cy="45" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="22" cy="45" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="17" cy="26" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.8"/>
-        <circle cx="32" cy="32" r="9" fill="#facc15" stroke="#92400e" stroke-width="1.8"/>
+        <circle cx="32" cy="14.5" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="48" cy="26" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="42.5" cy="45.5" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="21.5" cy="45.5" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="16" cy="26" r="9.5" fill="url(#cFlower)" stroke="#581c87" stroke-width="1.6"/>
+        <circle cx="32" cy="31.5" r="9" fill="#fde047" stroke="#b45309" stroke-width="1.6"/>
       </svg>`,
+
+      // 4: Glossy Golden Star
       `<svg viewBox="0 0 64 64">
         <defs>
-          <radialGradient id="cStar" cx="36%" cy="28%" r="72%">
-            <stop offset="0%" stop-color="#fff89a"/>
-            <stop offset="50%" stop-color="#facc15"/>
+          <radialGradient id="cStar" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#fff9a6"/>
+            <stop offset="52%" stop-color="#facc15"/>
             <stop offset="100%" stop-color="#b45309"/>
           </radialGradient>
         </defs>
-        <polygon points="32,5 40.2,22 58.5,24.6 45,37.4 48.3,55.5 32,46.8 15.7,55.5 19,37.4 5.5,24.6 23.8,22" fill="url(#cStar)" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>
-        <ellipse cx="26" cy="20.5" rx="5.2" ry="2.5" transform="rotate(-22 26 20.5)" fill="rgba(255,255,255,0.72)"/>
+        <polygon points="32,5 40.3,22 58.6,24.6 45.1,37.4 48.4,55.5 32,46.8 15.6,55.5 18.9,37.4 5.4,24.6 23.7,22" fill="url(#cStar)" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+        <ellipse cx="26" cy="20.5" rx="5.2" ry="2.4" transform="rotate(-22 26 20.5)" fill="rgba(255,255,255,0.72)"/>
       </svg>`,
+
+      // 5: Glossy Orange & White Striped Candy
       `<svg viewBox="0 0 64 64">
         <defs>
           <linearGradient id="cStripe" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#fff7ed"/>
             <stop offset="22%" stop-color="#f97316"/>
-            <stop offset="44%" stop-color="#fff7ed"/>
+            <stop offset="45%" stop-color="#ffedd5"/>
             <stop offset="68%" stop-color="#ea580c"/>
             <stop offset="100%" stop-color="#9a3412"/>
           </linearGradient>
         </defs>
-        <ellipse cx="32" cy="32" rx="19" ry="23" transform="rotate(14 32 32)" fill="url(#cStripe)" stroke="#7c2d12" stroke-width="2.2"/>
-        <ellipse cx="23" cy="18" rx="5.5" ry="2.8" transform="rotate(-24 23 18)" fill="rgba(255,255,255,0.65)"/>
+        <ellipse cx="32" cy="32" rx="19" ry="22.5" transform="rotate(14 32 32)" fill="url(#cStripe)" stroke="#7c2d12" stroke-width="2"/>
+        <path d="M16 24 Q32 29 48 24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M14 35 Q32 40 50 35" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="3.2" stroke-linecap="round"/>
+        <ellipse cx="23" cy="18" rx="5.5" ry="2.8" transform="rotate(-24 23 18)" fill="rgba(255,255,255,0.7)"/>
       </svg>`
     ];
 
     const BOOSTER_LABELS = {
       rocket: "রকেট",
       bomb: "বোমা",
-      blast: "+5 মুভ",
+      blast: "+৫ মুভ",
       hint: "হিন্ট"
     };
 
-    let state = {
+    const state = {
       level: 1,
       score: 1620,
       target: 2500,
@@ -939,8 +974,13 @@
     function playTone(freq = 520, duration = 0.11, type = "sine") {
       if (!state.soundOn) return;
       try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
         if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
         }
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -956,15 +996,19 @@
     }
 
     function setToast(msg) {
-      document.getElementById("toastMsg").textContent = msg || "";
+      const el = document.getElementById("toastMsg");
+      if (el) el.textContent = msg || "";
     }
 
     function createCandy(type) {
-      return { type: type ?? Math.floor(Math.random() * CANDY_TYPES) };
+      return {
+        type: typeof type === "number" ? type : Math.floor(Math.random() * CANDY_TYPES)
+      };
     }
 
     function findMatches(grid) {
       const matched = new Set();
+
       for (let r = 0; r < ROWS; r++) {
         let count = 1;
         for (let c = 1; c <= COLS; c++) {
@@ -980,6 +1024,7 @@
           }
         }
       }
+
       for (let c = 0; c < COLS; c++) {
         let count = 1;
         for (let r = 1; r <= ROWS; r++) {
@@ -995,6 +1040,7 @@
           }
         }
       }
+
       return Array.from(matched);
     }
 
@@ -1042,7 +1088,7 @@
       document.getElementById("movesVal").textContent = state.moves;
       document.getElementById("scoreVal").textContent = state.score.toLocaleString();
 
-      const pct = Math.min(100, Math.round((state.score / state.target) * 100));
+      const pct = Math.min(100, Math.round((state.score / Math.max(1, state.target)) * 100));
       document.getElementById("progressBar").style.width = pct + "%";
 
       document.getElementById("star-1").classList.toggle("earned", pct >= 35);
@@ -1130,7 +1176,7 @@
         sumY += cy;
         count++;
 
-        const color = CANDY_COLORS[(state.grid[r][c]?.type ?? 0) % CANDY_COLORS.length];
+        const color = CANDY_COLORS[(state.grid[r] && state.grid[r][c] ? state.grid[r][c].type : 0) % CANDY_COLORS.length];
 
         const ring = document.createElement("div");
         ring.className = "shockwave-ring";
@@ -1262,53 +1308,26 @@
     function onBoosterClick(key) {
       if (state.busy || state.levelCompletedPending) return;
       openSponsorTab();
-      if (key === "blast") {
-        if (state.boosters.blast <= 0) {
-          openSponsorConfirm(null, "blast");
-          return;
-        }
-        state.boosters.blast -= 1;
-        state.moves += 5;
-        playTone(740, 0.18, "triangle");
-        setToast("+5টি মুভ যুক্ত হয়েছে!");
-        renderHUD();
-        renderBoosters();
-        return;
-      }
       if (state.boosters[key] <= 0) {
         openSponsorConfirm(null, key);
         return;
       }
+
+      if (key === "blast") {
+        state.boosters.blast = Math.max(0, state.boosters.blast - 1);
+        state.moves += 5;
+        state.activeBooster = null;
+        playTone(820, 0.18, "triangle");
+        setToast("+৫টি নতুন মুভ যোগ হয়েছে!");
+        renderHUD();
+        renderBoosters();
+        return;
+      }
+
       state.activeBooster = state.activeBooster === key ? null : key;
       setToast(state.activeBooster ? `${BOOSTER_LABELS[key]} সিলেক্ট করা হয়েছে—বোর্ডে চাপুন` : "");
       renderBoosters();
       renderBoard();
-    }
-
-    async function useTargetedBooster(r, c) {
-      const tool = state.activeBooster;
-      if (!tool) return;
-
-      state.boosters[tool] -= 1;
-      state.activeBooster = null;
-      const toClear = new Set();
-
-      if (tool === "rocket") {
-        for (let row = 0; row < ROWS; row++) toClear.add(`${row},${c}`);
-        playTone(460, 0.16, "square");
-      } else if (tool === "bomb") {
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            const nr = r + dr, nc = c + dc;
-            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) toClear.add(`${nr},${nc}`);
-          }
-        }
-        playTone(300, 0.2, "sawtooth");
-      }
-
-      renderBoosters();
-      setToast("");
-      await resolveMatches(toClear, false);
     }
 
     function isAdjacent(a, b) {
@@ -1329,69 +1348,108 @@
         state.moves = Math.max(0, state.moves - 1);
       }
 
-      let currentMatches = initialSet ? Array.from(initialSet) : findMatches(state.grid);
+      try {
+        let currentMatches = initialSet ? Array.from(initialSet) : findMatches(state.grid);
 
-      while (currentMatches.length > 0) {
-        const matchSet = new Set(currentMatches);
-        const gained = matchSet.size * 60;
-        state.score += gained;
-        playTone(580 + matchSet.size * 20, 0.12, "sine");
-        renderHUD();
-        renderBoard(matchSet);
-        spawnMatchEffects(matchSet, gained);
+        while (currentMatches.length > 0) {
+          const matchSet = new Set(currentMatches);
+          const gained = matchSet.size * 60;
+          state.score += gained;
+          playTone(580 + matchSet.size * 20, 0.12, "sine");
+          renderHUD();
+          renderBoard(matchSet);
+          spawnMatchEffects(matchSet, gained);
 
-        await new Promise((res) => setTimeout(res, 300));
+          await new Promise((res) => setTimeout(res, 300));
 
-        matchSet.forEach((key) => {
-          const [r, c] = key.split(",").map(Number);
-          state.grid[r][c] = null;
-        });
+          matchSet.forEach((key) => {
+            const [r, c] = key.split(",").map(Number);
+            state.grid[r][c] = null;
+          });
 
-        for (let c = 0; c < COLS; c++) {
-          let writeRow = ROWS - 1;
-          for (let r = ROWS - 1; r >= 0; r--) {
-            if (state.grid[r][c] !== null) {
-              state.grid[writeRow][c] = state.grid[r][c];
-              if (writeRow !== r) state.grid[r][c] = null;
-              writeRow--;
+          for (let c = 0; c < COLS; c++) {
+            let writeRow = ROWS - 1;
+            for (let r = ROWS - 1; r >= 0; r--) {
+              if (state.grid[r][c] !== null) {
+                state.grid[writeRow][c] = state.grid[r][c];
+                if (writeRow !== r) state.grid[r][c] = null;
+                writeRow--;
+              }
+            }
+            for (let r = writeRow; r >= 0; r--) {
+              state.grid[r][c] = createCandy();
             }
           }
-          for (let r = writeRow; r >= 0; r--) {
-            state.grid[r][c] = createCandy();
-          }
+
+          renderBoard();
+          await new Promise((res) => setTimeout(res, 170));
+          currentMatches = findMatches(state.grid);
         }
 
+        if (!hasAnyValidMove(state.grid)) {
+          initGrid();
+          renderBoard();
+          setToast("নতুন ক্যান্ডি সাজানো হয়েছে!");
+        }
+
+        renderHUD();
+
+        if (state.score >= state.target && !state.levelCompletedPending) {
+          playTone(880, 0.25, "triangle");
+          state.busy = false;
+          openNextLevelModal();
+          return;
+        }
+
+        if (state.moves <= 0) {
+          openSponsorTab();
+          setToast("চাল শেষ! রিস্টার্ট করুন অথবা বুস্টার নিন।");
+        }
+      } catch (_) {
+        renderHUD();
         renderBoard();
-        await new Promise((res) => setTimeout(res, 175));
-        currentMatches = findMatches(state.grid);
-      }
-
-      if (!hasAnyValidMove(state.grid)) {
-        initGrid();
-        renderBoard();
-        setToast("নতুন ক্যান্ডি সাজানো হয়েছে!");
-      }
-
-      renderHUD();
-
-      if (state.score >= state.target && !state.levelCompletedPending) {
-        playTone(880, 0.25, "triangle");
+      } finally {
         state.busy = false;
-        openNextLevelModal();
-        return;
-      } else if (state.moves <= 0) {
-        openSponsorTab();
-        setToast("মুভস শেষ! রিস্টার্ট করুন অথবা +5 মুভ নিন।");
+      }
+    }
+
+    async function useTargetedBooster(r, c) {
+      const tool = state.activeBooster;
+      const targetCandy = state.grid[r][c];
+      if (!targetCandy || !tool) return;
+
+      state.boosters[tool] = Math.max(0, state.boosters[tool] - 1);
+      state.activeBooster = null;
+      const toClear = new Set();
+
+      if (tool === "rocket") {
+        for (let row = 0; row < ROWS; row++) {
+          toClear.add(`${row},${c}`);
+        }
+        playTone(460, 0.16, "square");
+      } else if (tool === "bomb") {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+              toClear.add(`${nr},${nc}`);
+            }
+          }
+        }
+        playTone(300, 0.2, "sawtooth");
       }
 
-      state.busy = false;
+      renderBoosters();
+      setToast("");
+      await resolveMatches(toClear, false);
     }
 
     async function attemptSwap(a, b) {
       if (state.busy || state.levelCompletedPending) return;
       if (state.moves <= 0) {
         openSponsorTab();
-        setToast("মুভস বাকি নেই!");
+        setToast("চাল বাকি নেই!");
         return;
       }
       if (!isAdjacent(a, b)) return;
@@ -1460,12 +1518,12 @@
     async function handleCellClick(r, c) {
       if (state.busy || state.levelCompletedPending) return;
       if (state.activeBooster) {
-        useTargetedBooster(r, c);
+        await useTargetedBooster(r, c);
         return;
       }
       if (state.moves <= 0) {
         openSponsorTab();
-        setToast("মুভস বাকি নেই!");
+        setToast("চাল বাকি নেই!");
         return;
       }
       if (!state.selected) {
@@ -1515,7 +1573,8 @@
     document.getElementById("soundBtn").addEventListener("click", (e) => {
       openSponsorTab();
       state.soundOn = !state.soundOn;
-      e.currentTarget.textContent = state.soundOn ? "⏸" : "🔇";
+      e.currentTarget.textContent = state.soundOn ? "⏸" : "▶";
+      setToast(state.soundOn ? "সাউন্ড চালু" : "সাউন্ড মিউট করা হয়েছে");
     });
 
     document.getElementById("restartBtn").addEventListener("click", () => {
@@ -1527,7 +1586,10 @@
     document.getElementById("confirmSponsorBtn").addEventListener("click", confirmSponsorAndReward);
     document.getElementById("proceedNextLevelBtn").addEventListener("click", proceedToNextLevel);
 
-    startNewGame(true);
+    window.addEventListener("DOMContentLoaded", () => {
+      startNewGame(true);
+    });
   </script>
 </body>
 </html>
+```
